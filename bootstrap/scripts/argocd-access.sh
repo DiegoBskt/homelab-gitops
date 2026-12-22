@@ -28,7 +28,7 @@ seed() {
 }
 
 password() {
-  local work new initial token code
+  local new initial token code   # work es global: lo usa el trap de salida
   work="$(mktemp -d)"; trap 'rm -rf "$work"' EXIT
   kubectl --context "$KUBE_CONTEXT" -n cert-manager get secret local-ca-root -o jsonpath='{.data.ca\.crt}' | base64 -d > "$work/ca.crt"
   new="$(bao_tok kv get -field=admin-password kv/platform/argocd </dev/null)" || die "falta kv/platform/argocd: ejecuta 'seed'"
