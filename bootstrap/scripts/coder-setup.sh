@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Puesta en marcha de Coder por API (idempotente).
 #   coder-setup.sh seed                secretos aleatorios en OpenBao (antes de desplegar)
-#   coder-setup.sh configure EMAIL     usuarios, proveedor y modelo local, plantilla
+#   coder-setup.sh configure [EMAIL]   proveedor y modelo local, plantilla; con EMAIL, el usuario de GitHub
 # No imprime contrasenas ni tokens.
 export PATH="$HOME/.local/bin:$PATH"
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -9,7 +9,7 @@ DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$DIR/openbao-lib.sh"
 need kubectl; need jq; need curl
 URL=https://coder.hub.localtest.me
-MODEL="${CODER_MODEL:-mimo-v2.6:9b-q4_K_M}"
+MODEL="${CODER_MODEL:-mimo-agent}"
 CONTEXT="${CODER_MODEL_CONTEXT:-32768}"
 
 find_pod 2>/dev/null; load_root_token
@@ -22,8 +22,8 @@ if [ "${1:-}" = seed ]; then
   bao_tok_sh "printf '{\"oidc-client-secret\":\"%s\",\"admin-password\":\"Aa1-%s\"}' \"\$($rnd 40)\" \"\$($rnd 28)\" | bao kv put -cas=0 kv/platform/coder - >/dev/null" </dev/null
   log "generado kv/platform/coder"; exit 0
 fi
-[ "${1:-}" = configure ] && [ -n "${2:-}" ] || die "uso: coder-setup.sh seed | configure EMAIL"
-EMAIL="$2"
+[ "${1:-}" = configure ] || die "uso: coder-setup.sh seed | configure [EMAIL]"
+EMAIL="${2:-}"
 
 work="$(umask 077; mktemp -d)"; trap 'rm -rf "$work"' EXIT
 kubectl --context "$KUBE_CONTEXT" -n cert-manager get secret local-ca-root -o jsonpath='{.data.ca\.crt}' | base64 -d > "$work/ca.crt"
@@ -46,12 +46,14 @@ api() { # METODO RUTA [json por stdin con -d]
 }
 org="$(api GET /api/v2/organizations | jq -er '.[0].id')"
 
-if ! api GET /api/v2/users/diegobskt >/dev/null 2>&1; then
-  jq -n --arg e "$EMAIL" --arg o "$org" '{email:$e,username:"diegobskt",login_type:"oidc",organization_ids:[$o]}' \
-    | api POST /api/v2/users -d @- >/dev/null || die "no se pudo crear diegobskt"
-  log "creado el usuario diegobskt (login con GitHub)"
+if [ -n "$EMAIL" ]; then
+  if ! api GET /api/v2/users/diegobskt >/dev/null 2>&1; then
+    jq -n --arg e "$EMAIL" --arg o "$org" '{email:$e,username:"diegobskt",login_type:"oidc",organization_ids:[$o]}' \
+      | api POST /api/v2/users -d @- >/dev/null || die "no se pudo crear diegobskt"
+    log "creado el usuario diegobskt (login con GitHub)"
+  fi
+  api PUT /api/v2/users/diegobskt/roles -d '{"roles":["owner"]}' >/dev/null && log "diegobskt es owner"
 fi
-api PUT /api/v2/users/diegobskt/roles -d '{"roles":["owner"]}' >/dev/null && log "diegobskt es owner"
 
 gw="$(docker network inspect kind -f '{{range .IPAM.Config}}{{.Gateway}} {{end}}' | tr ' ' '\n' | grep -E '^[0-9]+\.' | head -1)"
 pid="$(api GET /api/v2/ai/providers | jq -r '.[] | select(.name=="ollama-local") | .id')"
@@ -63,7 +65,7 @@ fi
 printf '%s\n' "$token" > "$work/token"
 log "organizacion=$org proveedor=$pid modelo=$MODEL contexto=$CONTEXT"
 # El modelo se crea con la API de modelos de la organizacion.
-models="/api/v2/organizations/$org/ai/models"
+models="/api/v2/organizations/$org/chats/models"
 if ! api GET "$models" 2>/dev/null | jq -e --arg m "$MODEL" '..|objects|select(.model? == $m)' >/dev/null; then
   jq -n --arg p "$pid" --arg m "$MODEL" --argjson c "$CONTEXT" \
     '{ai_provider_id:$p,model:$m,display_name:"MiMo 9B (local)",context_limit:$c,compression_threshold:70,enabled:true,is_default:true}' \

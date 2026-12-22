@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Instala Ollama sin root (en ~/.local) como servicio de usuario y lo publica solo en la red Docker de kind.
 #   bootstrap/scripts/ollama-install.sh [modelo ...]
+# Ademas crea "mimo-agent": mimo-v2.6 9B sin el proyector de vision, para que quepa entero en 8 GB de VRAM
+# con 32k de contexto (con vision, un 19 % iba a CPU y leer el prompt era unas diez veces mas lento).
 set -euo pipefail
 export PATH="$HOME/.local/bin:$PATH"
 VERSION="${OLLAMA_VERSION:-v0.40.25}"
@@ -45,3 +47,13 @@ systemctl --user restart ollama
 for _ in $(seq 1 30); do curl -fsS "http://$BIND:11434/api/version" >/dev/null 2>&1 && break; sleep 2; done
 curl -fsS "http://$BIND:11434/api/version"; echo
 for m in "$@"; do OLLAMA_HOST="$BIND:11434" "$PREFIX/bin/ollama" pull "$m" >/dev/null 2>&1 && echo "pull ok: $m"; done
+
+base=mimo-v2.6:9b-q4_K_M
+export OLLAMA_HOST="$BIND:11434"
+if "$PREFIX/bin/ollama" show "$base" >/dev/null 2>&1; then
+  mf="$(mktemp)"
+  # conserva plantilla y parametros; quita el segundo FROM (proyector) y la licencia
+  "$PREFIX/bin/ollama" show --modelfile "$base" | awk '/^LICENSE/{exit} /^FROM /{n++; if(n>1) next} {print}' > "$mf"
+  "$PREFIX/bin/ollama" create mimo-agent -f "$mf" >/dev/null 2>&1 && echo "modelo mimo-agent listo"
+  rm -f "$mf"
+fi
