@@ -68,6 +68,11 @@ config:
       protocols:
         grpc: {endpoint: "${env:MY_POD_IP}:4317"}
         http: {endpoint: "${env:MY_POD_IP}:4318"}
+    # Sonda de salud de Coder (GET /healthz por el Service interno; nada publico).
+    httpcheck:
+      collection_interval: 30s
+      targets:
+        - {method: GET, endpoint: "http://coder.coder.svc.cluster.local/healthz"}
     prometheus:
       config:
         global:
@@ -306,6 +311,10 @@ config:
       metrics: null
       metrics/scrape:
         receivers: [prometheus]
+        processors: [memory_limiter, batch]
+        exporters: [prometheus_remote_write/scrape]
+      metrics/httpcheck:
+        receivers: [httpcheck]
         processors: [memory_limiter, batch]
         exporters: [prometheus_remote_write/scrape]
       metrics/otlp:

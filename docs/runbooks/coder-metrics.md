@@ -9,6 +9,11 @@
 Los recoge el job `kubernetes-pods` de `otel-gateway` por las anotaciones `prometheus.io/*`: no hay
 ServiceMonitor, Service ni exporters nuevos. El 2112 no se publica en ningun Service ni HTTPRoute.
 
+## Sonda de salud
+El receiver `httpcheck` de `otel-gateway` hace `GET http://coder.coder.svc.cluster.local/healthz` cada 30 s.
+En Mimir: `httpcheck_status{http_status_class="2xx"}` = 1. `/api/v2/debug/health` queda manual (exige token).
+Rollback: `git revert` del commit de la sonda y merge (reinicia `otel-gateway`, no Coder).
+
 ## Comprobacion (Grafana, Explore, datasource Mimir)
 - `up{namespace="coder"}`: exactamente dos series a 1.
 - `go_goroutines{job="coder/coder"}`, `coderd_provisionerd_num_daemons`, `cnpg_collector_up`: con datos.
