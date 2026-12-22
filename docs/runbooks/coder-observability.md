@@ -56,7 +56,8 @@ Sin tocar Coder: crear en Grafana (Alerting, New alert rule) una regla temporal 
 
 ## Rollback
 
-Flujo normal: rama, `git revert`, PR, CI verde, merge ff-only, esperar Synced/Healthy. **No probado en el cluster.**
+Flujo normal: rama, `git revert`, PR, CI verde, merge ff-only, esperar Synced/Healthy. **No probado en el cluster**; los cuatro
+`revert` de la tabla si se aplican sin conflicto en una copia local.
 
 | Orden | Commit | Quita | Efecto |
 |---|---|---|---|
