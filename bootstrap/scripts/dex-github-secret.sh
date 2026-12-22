@@ -43,4 +43,15 @@ case "$rc" in
      bao_tok_sh "printf '{\"headlamp-client-secret\":\"%s\"}' \"\$(tr -dc A-Za-z0-9 </dev/urandom | head -c 40)\" | bao kv put -cas=0 kv/platform/dex - >/dev/null" </dev/null ;;
   *) die "no se pudo consultar kv/platform/dex (codigo $rc)" ;;
 esac
+
+# Que ESO y Dex recojan las credenciales sin esperar al refresco (15 min).
+if [ "$GITHUB_KV_PATH" = platform/github-oauth ]; then
+  dk() { kubectl --context "$KUBE_CONTEXT" -n dex "$@"; }
+  dk annotate externalsecret dex-env force-sync="$(date +%s)" --overwrite >/dev/null
+  sleep 5
+  dk wait externalsecret/dex-env --for=condition=Ready --timeout=90s >/dev/null || die "ESO no sincroniza dex-env"
+  dk rollout restart deploy/dex >/dev/null
+  dk rollout status deploy/dex --timeout=180s >/dev/null || die "Dex no arranca (kubectl -n dex logs deploy/dex)"
+  log "Dex reiniciado con las nuevas credenciales"
+fi
 log "listo"
