@@ -24,6 +24,8 @@ spec:
       remoteRef: {key: platform/sso, property: grafana-client-secret}
     - secretKey: OPENBAO_CLIENT_SECRET
       remoteRef: {key: platform/sso, property: openbao-client-secret}
+    - secretKey: HUBBLE_CLIENT_SECRET
+      remoteRef: {key: platform/hubble, property: client-secret}
     - secretKey: HEADLAMP_CLIENT_SECRET
       remoteRef: {key: platform/dex, property: headlamp-client-secret}
 ---
@@ -87,3 +89,19 @@ spec:
   data:
     - secretKey: client-secret
       remoteRef: {key: platform/sso, property: grafana-client-secret}
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: hubble-oidc
+  namespace: kube-system
+  labels: {app.kubernetes.io/part-of: homelab}
+spec:
+  refreshInterval: 15m
+  secretStoreRef: {kind: ClusterSecretStore, name: openbao}
+  target:
+    name: hubble-oidc
+    creationPolicy: Owner
+  data:
+    - secretKey: client-secret
+      remoteRef: {key: platform/hubble, property: client-secret}

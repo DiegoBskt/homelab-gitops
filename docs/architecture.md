@@ -7,7 +7,7 @@
 - **GitOps:** `bootstrap/` instala Argo CD una vez; la app `root` lee `clusters/hub`, que declara una `Application`
   por componente apuntando a `apps/<componente>/overlays/hub`.
 - **Entrada:** Envoy Gateway publicado en el 80/443 del host; TLS con cert-manager (CA local). Coder usa listeners propios.
-- **Identidad:** GitHub -> Dex (OIDC) -> API server, Argo CD, Grafana, OpenBao, Headlamp y Coder.
+- **Identidad:** GitHub -> Dex (OIDC) -> API server, Argo CD, Grafana, OpenBao, Hubble UI, Headlamp y Coder.
 - **Secretos:** OpenBao -> External Secrets (provider `vault`) -> `Secret` de Kubernetes.
 - **Agentes:** el bucle del agente corre en Coder y llama a Ollama (en WSL, fuera del cluster); las herramientas se ejecutan
   en workspaces aislados de `coder-workspaces`.

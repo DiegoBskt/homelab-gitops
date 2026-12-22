@@ -52,6 +52,11 @@ staticClients:
     redirectURIs:
       - https://openbao.hub.localtest.me/ui/vault/auth/oidc/oidc/callback
       - http://localhost:8250/oidc/callback
+  - id: hubble
+    name: Hubble UI
+    secretEnv: HUBBLE_CLIENT_SECRET
+    redirectURIs:
+      - https://hubble.hub.localtest.me/oauth2/callback
   # kubectl (plugin kubelogin): cliente publico con PKCE, callback en la maquina local.
   - id: kubernetes
     name: kubectl

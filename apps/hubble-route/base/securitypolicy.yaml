@@ -1,0 +1,47 @@
+# Hubble UI no tiene login propio: lo pone Envoy Gateway contra Dex.
+# oidc autentica (cualquier cuenta de GitHub); jwt + authorization dejan pasar solo a DiegoBskt.
+# No protege el acceso directo al Service hubble-ui desde dentro del cluster.
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: SecurityPolicy
+metadata:
+  name: hubble-ui
+  namespace: kube-system
+  labels: {app.kubernetes.io/part-of: homelab}
+spec:
+  targetRefs:
+    - {group: gateway.networking.k8s.io, kind: HTTPRoute, name: hubble-ui}
+  oidc:
+    provider:
+      issuer: https://dex.hub.localtest.me
+      authorizationEndpoint: https://dex.hub.localtest.me/auth
+      tokenEndpoint: https://dex.hub.localtest.me/token
+      # canje del codigo por dentro del cluster (sin depender de la CA local)
+      backendRefs:
+        - {name: dex, namespace: dex, port: 5556}
+    clientID: hubble
+    clientSecret: {name: hubble-oidc}
+    redirectURL: https://hubble.hub.localtest.me/oauth2/callback
+    logoutPath: /logout
+    scopes: [openid, profile]
+    cookieNames: {idToken: hubble-id-token, accessToken: hubble-access-token}
+  jwt:
+    providers:
+      - name: dex
+        issuer: https://dex.hub.localtest.me
+        audiences: [hubble]
+        remoteJWKS:
+          uri: https://dex.hub.localtest.me/keys
+          backendRefs:
+            - {name: dex, namespace: dex, port: 5556}
+        extractFrom:
+          cookies: [hubble-id-token]
+  authorization:
+    defaultAction: Deny
+    rules:
+      - name: solo-diegobskt
+        action: Allow
+        principal:
+          jwt:
+            provider: dex
+            claims:
+              - {name: preferred_username, values: [DiegoBskt]}

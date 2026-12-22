@@ -7,6 +7,7 @@ resources:
   - rbac.yaml
   - dex.yaml
   - httproute.yaml
+  - referencegrant.yaml
 configMapGenerator:
   - name: dex-config
     files:

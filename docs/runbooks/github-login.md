@@ -25,6 +25,9 @@ Los pasos 3 y 4 hay que repetirlos si se recrea el cluster.
   ventana emergente). CLI: `bao login -method=oidc`. Se configura con `bootstrap/scripts/openbao-oidc.sh`.
   Emergencia: root token. Ojo: quien pueda cambiar Dex (push a `main`) puede acabar entrando como admin.
 
+- Hubble UI: `https://hubble.hub.localtest.me` redirige a GitHub (solo HTTPS). Salir: `/logout`.
+  No tiene cuenta de emergencia: sin Dex, usar `kubectl -n kube-system port-forward svc/hubble-ui 8081:80`.
+
 Los tokens duran 8 h.
 
 ## Si falla

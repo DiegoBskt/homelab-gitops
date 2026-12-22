@@ -12,6 +12,7 @@ spec:
   parentRefs:
     - name: eg
       namespace: gateway-system
+      sectionName: https
   hostnames:
     - hubble.hub.localtest.me
   rules:

@@ -15,7 +15,7 @@ de lenguaje local.
 | Cluster | kind (1 control-plane + 2 workers, Kubernetes 1.37), Cilium 1.20 sin kube-proxy, Hubble |
 | GitOps | Argo CD 3.5 (app-of-apps), Kustomize; Helm solo como fuente de charts |
 | Entrada y TLS | Envoy Gateway (Gateway API), cert-manager con CA local |
-| Identidad | Dex (OIDC con GitHub) para el API server, Argo CD, Grafana, OpenBao, Headlamp y Coder |
+| Identidad | Dex (OIDC con GitHub) para el API server, Argo CD, Grafana, OpenBao, Hubble UI, Headlamp y Coder |
 | Secretos | OpenBao + External Secrets |
 | Observabilidad | OpenTelemetry Collector, Mimir, Loki, Tempo, Grafana, SeaweedFS (S3), node-exporter, kube-state-metrics |
 | Desarrollo con agentes | Coder 2.40 + Coder Agents, PostgreSQL (CloudNativePG), Ollama en el host |
@@ -30,7 +30,7 @@ Todos resuelven a `127.0.0.1`:
 | `https://grafana.hub.localtest.me` | Grafana | GitHub (`admin` local de emergencia en OpenBao) |
 | `https://headlamp.hub.localtest.me` | Headlamp | GitHub |
 | `https://coder.hub.localtest.me` | Coder y Agents | GitHub |
-| `https://hubble.hub.localtest.me` | Hubble UI | sin login |
+| `https://hubble.hub.localtest.me` | Hubble UI | GitHub (lo exige Envoy Gateway) |
 | `https://openbao.hub.localtest.me` | OpenBao | GitHub, metodo OIDC (root token de emergencia) |
 
 `kubectl`: contexto `kind-hub` (certificado, emergencia) o `hub-github` (login con GitHub).
