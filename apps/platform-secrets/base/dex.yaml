@@ -18,6 +18,8 @@ spec:
       remoteRef: {key: platform/github-oauth, property: client-secret}
     - secretKey: CODER_CLIENT_SECRET
       remoteRef: {key: platform/coder, property: oidc-client-secret}
+    - secretKey: ARGOCD_CLIENT_SECRET
+      remoteRef: {key: platform/argocd, property: oidc-client-secret}
     - secretKey: HEADLAMP_CLIENT_SECRET
       remoteRef: {key: platform/dex, property: headlamp-client-secret}
 ---
@@ -45,3 +47,23 @@ spec:
   data:
     - secretKey: clientSecret
       remoteRef: {key: platform/dex, property: headlamp-client-secret}
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: argocd-oidc
+  namespace: argocd
+  labels: {app.kubernetes.io/part-of: homelab}
+spec:
+  refreshInterval: 15m
+  secretStoreRef: {kind: ClusterSecretStore, name: openbao}
+  target:
+    name: argocd-oidc
+    creationPolicy: Owner
+    template:
+      metadata:
+        # Argo CD solo resuelve $argocd-oidc:clave en Secrets con esta etiqueta.
+        labels: {app.kubernetes.io/part-of: argocd}
+  data:
+    - secretKey: clientSecret
+      remoteRef: {key: platform/argocd, property: oidc-client-secret}

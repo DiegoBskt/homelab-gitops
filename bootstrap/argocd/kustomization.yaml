@@ -8,4 +8,5 @@ resources:
   - https://raw.githubusercontent.com/argoproj/argo-cd/v3.5.7/manifests/install.yaml
 patches:
   - path: patches/argocd-cm.yaml
+  - path: patches/remove-dex.yaml
   - path: patches/argocd-cmd-params-cm.yaml

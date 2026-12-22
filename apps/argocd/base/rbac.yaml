@@ -1,0 +1,9 @@
+# Sin policy.default: cualquier cuenta de GitHub puede autenticarse, pero solo DiegoBskt ve y hace algo.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: argocd-rbac-cm
+data:
+  scopes: "[preferred_username]"
+  policy.csv: |
+    g, DiegoBskt, role:admin

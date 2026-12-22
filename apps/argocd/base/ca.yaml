@@ -1,0 +1,12 @@
+# Solo para tener la CA local (ca.crt) en argocd-server, que habla con https://dex.hub.localtest.me.
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: argocd-local-ca
+  namespace: argocd
+  labels: {app.kubernetes.io/part-of: homelab}
+spec:
+  secretName: argocd-local-ca
+  dnsNames: [argocd-server.argocd.svc]
+  privateKey: {algorithm: ECDSA, size: 256}
+  issuerRef: {name: local-ca, kind: ClusterIssuer, group: cert-manager.io}

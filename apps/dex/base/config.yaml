@@ -30,6 +30,17 @@ staticClients:
     secretEnv: CODER_CLIENT_SECRET
     redirectURIs:
       - https://coder.hub.localtest.me/api/v2/users/oidc/callback
+  - id: argocd
+    name: Argo CD
+    secretEnv: ARGOCD_CLIENT_SECRET
+    redirectURIs:
+      - https://argocd.hub.localtest.me/auth/callback
+  # argocd login --sso: cliente publico con PKCE, callback en la maquina local.
+  - id: argocd-cli
+    name: Argo CD CLI
+    public: true
+    redirectURIs:
+      - http://localhost:8085/auth/callback
   # kubectl (plugin kubelogin): cliente publico con PKCE, callback en la maquina local.
   - id: kubernetes
     name: kubectl

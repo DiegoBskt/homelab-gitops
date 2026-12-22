@@ -16,6 +16,10 @@ Los pasos 3 y 4 hay que repetirlos si se recrea el cluster.
 - Headlamp: `https://headlamp.hub.localtest.me` -> "Sign in".
 - kubectl: `kubectl --context hub-github get nodes`; abrir en el navegador la URL que imprime.
 
+- Argo CD: `https://argocd.hub.localtest.me` -> "Log in via GitHub". CLI:
+  `argocd login argocd.hub.localtest.me --sso --grpc-web`. Solo `DiegoBskt` tiene rol (`apps/argocd/base/rbac.yaml`).
+  Emergencia: usuario `admin`, contrasena en OpenBao `kv/platform/argocd` (`bootstrap/scripts/argocd-access.sh`).
+
 Los tokens duran 8 h.
 
 ## Si falla

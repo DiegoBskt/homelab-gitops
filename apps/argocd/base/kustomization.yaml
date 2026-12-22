@@ -4,3 +4,8 @@ kind: Kustomization
 resources:
   - ../../../bootstrap/argocd
   - httproute.yaml
+  - ca.yaml
+patches:
+  - path: oidc.yaml
+  - path: rbac.yaml
+  - path: server.yaml

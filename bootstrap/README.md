@@ -14,5 +14,5 @@ que todas las apps queden `Synced/Healthy`.
 - La app raiz usa el proyecto `default`; el `AppProject` `platform` lo crea ella misma y lo usan las demas apps.
 - Cilium se instala aqui (es el CNI: sin el no hay nodos Ready) y **no** lo gestiona Argo CD todavia. Adoptarlo exigiria
   resolver antes los certificados de Hubble (`hubble.tls.auto.method`), que con `helm template` se regeneran en cada render.
-- Contraseña inicial de Argo CD (no se guarda en git):
-  `kubectl -n argocd get secret argocd-initial-admin-secret -o jsonpath='{.data.password}' | base64 -d`
+- Argo CD se usa con GitHub. `bootstrap/scripts/argocd-access.sh password` sustituye la contraseña inicial de `admin`
+  (cuenta de emergencia) por la de `kv/platform/argocd` y borra `argocd-initial-admin-secret`.
