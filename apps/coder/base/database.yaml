@@ -7,6 +7,11 @@ metadata:
   annotations: {argocd.argoproj.io/sync-wave: "-1"}
 spec:
   instances: 1
+  inheritedMetadata:
+    annotations:
+      prometheus.io/scrape: "true"
+      prometheus.io/port: "9187"
+      prometheus.io/path: /metrics
   storage: {size: 5Gi}
   resources:
     requests: {cpu: 100m, memory: 256Mi}

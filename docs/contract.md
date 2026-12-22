@@ -124,6 +124,8 @@ GET por rango, HEAD, copy, multi-delete, lifecycle, y rechazo con 403 sin creden
 | `envoy-gateway` (controller), `envoy-proxy` | Envoy Gateway |
 | `argocd-*` | Argo CD (`argocd-metrics`, `argocd-server-metrics`, `argocd-repo-server`...) |
 | resto | cualquier pod con anotaciones `prometheus.io/scrape: "true"`, `prometheus.io/port`, `prometheus.io/path` |
+| `coder/coder` | Coder `:2112` (anotaciones de pod) |
+| `coder/postgresql` | CloudNativePG `coder-db` `:9187` (anotaciones heredadas) |
 
 - **Regla para A, B, C, E:** sus pods exponen metricas y llevan esas anotaciones `prometheus.io/*` (via `podAnnotations` del chart). No hay CRDs de Prometheus Operator
   (no se usan `ServiceMonitor`).

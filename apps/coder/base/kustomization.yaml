@@ -29,6 +29,13 @@ helmCharts:
           - {name: CODER_OAUTH2_GITHUB_DEFAULT_PROVIDER_ENABLE, value: "false"}
           - {name: CODER_TELEMETRY_ENABLE, value: "false"}
           - {name: SSL_CERT_DIR, value: /local-ca}
+          # Metricas en :2112 (solo dentro del cluster; no va en ningun Service ni HTTPRoute).
+          - {name: CODER_PROMETHEUS_ENABLE, value: "true"}
+          - {name: CODER_PROMETHEUS_COLLECT_AGENT_STATS, value: "true"}
+        podAnnotations:
+          prometheus.io/scrape: "true"
+          prometheus.io/port: "2112"
+          prometheus.io/path: /metrics
         # GitHub App para push/PR (bootstrap/scripts/coder-github-secret.sh). Opcional hasta que exista.
         envFrom:
           - secretRef: {name: coder-external-auth, optional: true}
