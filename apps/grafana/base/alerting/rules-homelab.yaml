@@ -77,7 +77,7 @@
       }
      ],
      "annotations": {
-      "summary": "La CPU pasa de 90 grados (valor: {{ humanize $$values.A.Value }})"
+      "summary": "La CPU pasa de 90 grados (valor: {{ humanize $values.A.Value }})"
      },
      "labels": {
       "origen": "homelab"
@@ -125,7 +125,7 @@
       }
      ],
      "annotations": {
-      "summary": "La GPU pasa de 83 grados (valor: {{ humanize $$values.A.Value }})"
+      "summary": "La GPU pasa de 83 grados (valor: {{ humanize $values.A.Value }})"
      },
      "labels": {
       "origen": "homelab"
@@ -173,7 +173,7 @@
       }
      ],
      "annotations": {
-      "summary": "El punto caliente de la GPU pasa de 100 grados (valor: {{ humanize $$values.A.Value }})"
+      "summary": "El punto caliente de la GPU pasa de 100 grados (valor: {{ humanize $values.A.Value }})"
      },
      "labels": {
       "origen": "homelab"
@@ -221,7 +221,7 @@
       }
      ],
      "annotations": {
-      "summary": "Un SSD pasa de 70 grados (valor: {{ humanize $$values.A.Value }})"
+      "summary": "Un SSD pasa de 70 grados (valor: {{ humanize $values.A.Value }})"
      },
      "labels": {
       "origen": "homelab"
@@ -269,7 +269,7 @@
       }
      ],
      "annotations": {
-      "summary": "SMART avisa de un problema de disco (valor: {{ humanize $$values.A.Value }})"
+      "summary": "SMART avisa de un problema de disco (valor: {{ humanize $values.A.Value }})"
      },
      "labels": {
       "origen": "homelab"
@@ -317,7 +317,7 @@
       }
      ],
      "annotations": {
-      "summary": "A un SSD le queda menos del 10 por ciento de vida (valor: {{ humanize $$values.A.Value }})"
+      "summary": "A un SSD le queda menos del 10 por ciento de vida (valor: {{ humanize $values.A.Value }})"
      },
      "labels": {
       "origen": "homelab"
@@ -365,7 +365,7 @@
       }
      ],
      "annotations": {
-      "summary": "Una unidad esta por encima del 90 por ciento (valor: {{ humanize $$values.A.Value }})"
+      "summary": "Una unidad esta por encima del 90 por ciento (valor: {{ humanize $values.A.Value }})"
      },
      "labels": {
       "origen": "homelab"
@@ -413,7 +413,7 @@
       }
      ],
      "annotations": {
-      "summary": "Windows ha registrado un error de hardware (valor: {{ humanize $$values.A.Value }})"
+      "summary": "Windows ha registrado un error de hardware (valor: {{ humanize $values.A.Value }})"
      },
      "labels": {
       "origen": "homelab"
@@ -462,7 +462,7 @@
       }
      ],
      "annotations": {
-      "summary": "La GPU mide la linea de 12 V fuera de la norma ATX (valor: {{ humanize $$values.A.Value }})"
+      "summary": "La GPU mide la linea de 12 V fuera de la norma ATX (valor: {{ humanize $values.A.Value }})"
      },
      "labels": {
       "origen": "homelab"
@@ -510,7 +510,7 @@
       }
      ],
      "annotations": {
-      "summary": "El ventilador de la CPU casi no gira (valor: {{ humanize $$values.A.Value }})"
+      "summary": "El ventilador de la CPU casi no gira (valor: {{ humanize $values.A.Value }})"
      },
      "labels": {
       "origen": "homelab"
@@ -558,7 +558,7 @@
       }
      ],
      "annotations": {
-      "summary": "La RAM fisica esta por encima del 95 por ciento (valor: {{ humanize $$values.A.Value }})"
+      "summary": "La RAM fisica esta por encima del 95 por ciento (valor: {{ humanize $values.A.Value }})"
      },
      "labels": {
       "origen": "homelab"
@@ -606,7 +606,7 @@
       }
      ],
      "annotations": {
-      "summary": "El agente funciona pero HWiNFO esta cerrado o sin Gadget (valor: {{ humanize $$values.A.Value }})"
+      "summary": "El agente funciona pero HWiNFO esta cerrado o sin Gadget (valor: {{ humanize $values.A.Value }})"
      },
      "labels": {
       "origen": "homelab"
@@ -662,7 +662,7 @@
       }
      ],
      "annotations": {
-      "summary": "Hay que ejecutar openbao-unseal.sh (valor: {{ humanize $$values.A.Value }})"
+      "summary": "Hay que ejecutar openbao-unseal.sh (valor: {{ humanize $values.A.Value }})"
      },
      "labels": {
       "origen": "homelab"
@@ -710,7 +710,7 @@
       }
      ],
      "annotations": {
-      "summary": "Un pod se reinicia en bucle (valor: {{ humanize $$values.A.Value }})"
+      "summary": "Un pod se reinicia en bucle (valor: {{ humanize $values.A.Value }})"
      },
      "labels": {
       "origen": "homelab"
@@ -758,7 +758,7 @@
       }
      ],
      "annotations": {
-      "summary": "Hay apps que no estan sanas (valor: {{ humanize $$values.A.Value }})"
+      "summary": "Hay apps que no estan sanas (valor: {{ humanize $values.A.Value }})"
      },
      "labels": {
       "origen": "homelab"
@@ -806,7 +806,7 @@
       }
      ],
      "annotations": {
-      "summary": "El disco virtual de WSL pasa del 85 por ciento (valor: {{ humanize $$values.A.Value }})"
+      "summary": "El disco virtual de WSL pasa del 85 por ciento (valor: {{ humanize $values.A.Value }})"
      },
      "labels": {
       "origen": "homelab"
