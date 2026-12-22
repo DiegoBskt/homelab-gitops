@@ -1,7 +1,7 @@
 # Acceso a Headlamp
 
-URL: `https://headlamp.hub.localtest.me` (o `http://` si aun no existe el listener 443). **Sin OIDC**: la pantalla de login pide un
-**token de ServiceAccount**. Headlamp no usa su propia identidad para atender a los usuarios; los permisos son los del token pegado.
+URL: `https://headlamp.hub.localtest.me` (o `http://` si aun no existe el listener 443). El acceso normal es **con GitHub** ("Sign in", ver `github-login.md`).
+Como alternativa se puede pegar un **token de ServiceAccount**. Headlamp no usa su propia identidad para atender a los usuarios; los permisos son los del token pegado.
 El Pod de Headlamp corre con un ServiceAccount (`headlamp`) **sin ningun binding RBAC** (solo lo usa para descubrir el API server).
 
 ## Cuentas disponibles (namespace `headlamp`)

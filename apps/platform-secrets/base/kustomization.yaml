@@ -6,3 +6,4 @@ resources:
   - s3-credentials.yaml
   - seaweedfs-s3-config.yaml
   - grafana-admin.yaml
+  - dex.yaml

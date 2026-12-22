@@ -1,0 +1,16 @@
+# Entrada HTTPS del Gateway con IP fija para pods que deben usar el nombre publico (*.hub.localtest.me resuelve
+# a 127.0.0.1). La usa Headlamp (hostAliases) para hablar con el emisor OIDC en la misma URL que el navegador.
+apiVersion: v1
+kind: Service
+metadata:
+  name: eg-internal
+  namespace: envoy-gateway-system
+  labels: {app.kubernetes.io/part-of: homelab}
+  annotations: {argocd.argoproj.io/sync-wave: "1"}
+spec:
+  clusterIP: 10.11.250.10
+  selector:
+    gateway.envoyproxy.io/owning-gateway-name: eg
+    gateway.envoyproxy.io/owning-gateway-namespace: gateway-system
+  ports:
+    - {name: https, port: 443, targetPort: 10443}

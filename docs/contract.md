@@ -46,7 +46,7 @@ Toda señal lleva la etiqueta/atributo **`cluster=<nombre>`** (ademas de `k8s.cl
 | **E** | Grafana, Headlamp, ruta de Hubble UI | `apps/{grafana,headlamp,hubble-route}/**`, `clusters/hub/applications/{grafana,headlamp,hubble-route}.yaml` |
 
 ## 4. Namespaces (los crea `apps/namespaces`)
-`cert-manager`, `openbao`, `external-secrets`, `storage`, `observability`, `headlamp`. Ya existen: `argocd`, `envoy-gateway-system`,
+`cert-manager`, `openbao`, `external-secrets`, `storage`, `observability`, `headlamp`, `dex`. Ya existen: `argocd`, `envoy-gateway-system`,
 `gateway-system`, `kube-system`.
 
 ## 5. Servicios (nombre y puerto exactos; usar `fullnameOverride` o un `Service` adicional)
@@ -61,6 +61,7 @@ Toda señal lleva la etiqueta/atributo **`cluster=<nombre>`** (ademas de `k8s.cl
 | `openbao.openbao.svc.cluster.local` | `8200` (HTTP dentro del clúster en esta version) |
 | `argocd-server.argocd.svc.cluster.local` | `80` (modo `server.insecure`) |
 | `headlamp.headlamp.svc.cluster.local` | `80` |
+| `dex.dex.svc.cluster.local` | `5556` (emisor OIDC publico: `https://dex.hub.localtest.me`) |
 | `hubble-ui.kube-system.svc.cluster.local` | `80` (ya existe, lo crea Cilium) |
 
 **Buckets S3:** `mimir-blocks`, `mimir-ruler`, `mimir-alertmanager`, `loki-chunks`, `loki-ruler`, `tempo-traces`.
@@ -88,6 +89,7 @@ GET por rango, HEAD, copy, multi-delete, lifecycle, y rechazo con 403 sin creden
 |---|---|---|
 | `kv/platform/s3` (`access-key`, `secret-key`) | `s3-credentials` (`observability`) | `access-key`, `secret-key`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` |
 | `kv/platform/s3` | `seaweedfs-s3-config` (`storage`) | `seaweedfs_s3_config`: JSON `{"identities":[{"name":"platform","credentials":[{"accessKey":…,"secretKey":…}],"actions":["Admin","Read","Write","List","Tagging"]}]}` construido con `target.template` |
+| `kv/platform/github-oauth`, `kv/platform/dex` | `dex-env` (`dex`), `headlamp-oidc` (`headlamp`) | ver `apps/platform-secrets/base/dex.yaml` |
 | `kv/platform/grafana` (`admin-user`, `admin-password`) | `grafana-admin` (`observability`) | `admin-user`, `admin-password` |
 
 - **Siembra y arranque de OpenBao (A escribe los scripts; los ejecuta el orquestador):**
@@ -101,7 +103,7 @@ GET por rango, HEAD, copy, multi-delete, lifecycle, y rechazo con 403 sin creden
 - `Gateway` **`eg`** (`gateway-system`): listeners `http` (80, existente) y **`https` (443)** con `hostname: "*.hub.localtest.me"` y
   `certificateRefs: wildcard-hub-tls`. `Certificate` `wildcard-hub` en `gateway-system` (`*.hub.localtest.me`, `hub.localtest.me`, issuer `local-ca`). El proxy ya publica el 443 del host.
 - Cada app publica un `HTTPRoute` en su namespace con `parentRefs: [{name: eg, namespace: gateway-system}]` (sin `sectionName`: atacha a http y https).
-- Hostnames: `argocd`, `grafana`, `headlamp`, `openbao`, `hubble` + `.hub.localtest.me`.
+- Hostnames: `argocd`, `grafana`, `headlamp`, `openbao`, `hubble`, `dex` + `.hub.localtest.me`.
 - **Dentro del clúster se usa siempre el DNS del Service**, nunca `localtest.me` (resuelve a 127.0.0.1).
 
 ## 9. Telemetria

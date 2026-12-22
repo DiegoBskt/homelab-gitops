@@ -38,6 +38,13 @@ metadata:
 apiVersion: v1
 kind: Namespace
 metadata:
+  name: dex
+  labels: {app.kubernetes.io/part-of: homelab}
+  annotations: {argocd.argoproj.io/sync-options: Delete=false}
+---
+apiVersion: v1
+kind: Namespace
+metadata:
   name: headlamp
   labels: {app.kubernetes.io/part-of: homelab}
   annotations: {argocd.argoproj.io/sync-options: Delete=false}

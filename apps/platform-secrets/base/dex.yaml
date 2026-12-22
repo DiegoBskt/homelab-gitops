@@ -1,0 +1,45 @@
+# Credenciales de la OAuth App (bootstrap/scripts/dex-github-secret.sh) y secreto Dex <-> Headlamp.
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: dex-env
+  namespace: dex
+  labels: {app.kubernetes.io/part-of: homelab}
+spec:
+  refreshInterval: 15m
+  secretStoreRef: {kind: ClusterSecretStore, name: openbao}
+  target:
+    name: dex-env
+    creationPolicy: Owner
+  data:
+    - secretKey: GITHUB_CLIENT_ID
+      remoteRef: {key: platform/github-oauth, property: client-id}
+    - secretKey: GITHUB_CLIENT_SECRET
+      remoteRef: {key: platform/github-oauth, property: client-secret}
+    - secretKey: HEADLAMP_CLIENT_SECRET
+      remoteRef: {key: platform/dex, property: headlamp-client-secret}
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: headlamp-oidc
+  namespace: headlamp
+  labels: {app.kubernetes.io/part-of: homelab}
+spec:
+  refreshInterval: 15m
+  secretStoreRef: {kind: ClusterSecretStore, name: openbao}
+  target:
+    name: headlamp-oidc
+    creationPolicy: Owner
+    template:
+      engineVersion: v2
+      data:
+        OIDC_CLIENT_ID: headlamp
+        OIDC_CLIENT_SECRET: "{{ .clientSecret }}"
+        OIDC_ISSUER_URL: https://dex.hub.localtest.me
+        # Sin "email": no hace falta y evita meter el correo de GitHub en el token.
+        OIDC_SCOPES: profile
+        OIDC_CALLBACK_URL: https://headlamp.hub.localtest.me/oidc-callback
+  data:
+    - secretKey: clientSecret
+      remoteRef: {key: platform/dex, property: headlamp-client-secret}

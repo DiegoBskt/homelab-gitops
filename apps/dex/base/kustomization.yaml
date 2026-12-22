@@ -1,0 +1,13 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+# Dex: proveedor OIDC que delega el login en GitHub (GitHub no emite ID tokens a usuarios).
+# Manifiestos propios y no el chart: el chart renderiza un Secret con la configuracion (el contrato lo prohibe).
+namespace: dex
+resources:
+  - rbac.yaml
+  - dex.yaml
+  - httproute.yaml
+configMapGenerator:
+  - name: dex-config
+    files:
+      - config.yaml

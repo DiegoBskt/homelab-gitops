@@ -1,0 +1,54 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: dex
+  labels: {app.kubernetes.io/part-of: homelab, app.kubernetes.io/name: dex}
+---
+# Dex crea sus propios CRDs (storage kubernetes) al arrancar.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: dex
+  labels: {app.kubernetes.io/part-of: homelab, app.kubernetes.io/name: dex}
+rules:
+  - apiGroups: [apiextensions.k8s.io]
+    resources: [customresourcedefinitions]
+    verbs: [list, create]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: dex
+  labels: {app.kubernetes.io/part-of: homelab, app.kubernetes.io/name: dex}
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: dex}
+subjects:
+  - {kind: ServiceAccount, name: dex, namespace: dex}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: dex
+  labels: {app.kubernetes.io/part-of: homelab, app.kubernetes.io/name: dex}
+rules:
+  - apiGroups: [dex.coreos.com]
+    resources: ["*"]
+    verbs: ["*"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: dex
+  labels: {app.kubernetes.io/part-of: homelab, app.kubernetes.io/name: dex}
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: Role, name: dex}
+subjects:
+  - {kind: ServiceAccount, name: dex, namespace: dex}
+---
+# Cuenta de GitHub con control total. El prefijo "github:" lo pone el API server (bootstrap/scripts/apiserver-oidc.sh).
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: github-diegobskt-cluster-admin
+  labels: {app.kubernetes.io/part-of: homelab, app.kubernetes.io/name: dex}
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: cluster-admin}
+subjects:
+  - {apiGroup: rbac.authorization.k8s.io, kind: User, name: "github:DiegoBskt"}

@@ -4,6 +4,7 @@ namespace: headlamp
 
 resources:
   - rbac.yaml
+  - oidc-ca.yaml
 
 helmCharts:
   - name: headlamp
@@ -18,13 +19,23 @@ helmCharts:
       config:
         inCluster: true
         inClusterContextName: hub
-        # Sin OIDC. Headlamp NO usa su ServiceAccount para atender a los usuarios
-        # (unsafeUseServiceAccountToken=false): cada usuario pega un token en el login
-        # (ver docs/runbooks/headlamp-access.md) y los permisos son los de ese token.
+        # Login con GitHub via Dex (docs/runbooks/github-login.md). Sigue valiendo pegar un token.
+        # Headlamp usa el token del usuario, nunca su ServiceAccount (unsafeUseServiceAccountToken=false).
         unsafeUseServiceAccountToken: false
         oidc:
           secret:
-            create: false   # no crear el Secret "oidc" vacio
+            create: false
+          # Activa -oidc-callback-url; el valor real sale del Secret.
+          callbackURL: https://headlamp.hub.localtest.me/oidc-callback
+          externalSecret:
+            enabled: true
+            name: headlamp-oidc   # lo crea ESO (apps/platform-secrets)
+            hasScopes: true
+      extraArgs:
+        - -oidc-ca-file=/oidc-ca/ca.crt
+      hostAliases:
+        - ip: 10.11.250.10   # Service envoy-gateway-system/eg-internal
+          hostnames: [dex.hub.localtest.me]
       # El Pod de Headlamp no necesita permisos RBAC: se conserva su ServiceAccount (sin bindings)
       # y se desactiva el ClusterRoleBinding a cluster-admin que crea el chart por defecto.
       clusterRoleBinding:
@@ -55,9 +66,16 @@ helmCharts:
       volumes:
         - name: tmp
           emptyDir: {}
+        - name: oidc-ca
+          secret:
+            secretName: headlamp-oidc-ca
+            items: [{key: ca.crt, path: ca.crt}]
       volumeMounts:
         - name: tmp
           mountPath: /tmp
+        - name: oidc-ca
+          mountPath: /oidc-ca
+          readOnly: true
       resources:
         requests: {cpu: 50m, memory: 96Mi}
         limits: {memory: 192Mi}

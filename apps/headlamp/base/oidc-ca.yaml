@@ -1,0 +1,11 @@
+# Solo para obtener la CA local en este namespace (ca.crt del Secret) y que Headlamp confie en Dex.
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: headlamp-oidc-ca
+  labels: {app.kubernetes.io/part-of: homelab, app.kubernetes.io/name: headlamp}
+spec:
+  secretName: headlamp-oidc-ca
+  dnsNames: [headlamp.headlamp.svc]
+  privateKey: {algorithm: ECDSA, size: 256}
+  issuerRef: {name: local-ca, kind: ClusterIssuer, group: cert-manager.io}

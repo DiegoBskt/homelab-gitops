@@ -22,5 +22,6 @@ resources:
   - node-exporter.yaml
   - grafana.yaml
   # --- fase 4, ola 5: consola web y UI de Hubble ---
+  - dex.yaml
   - headlamp.yaml
   - hubble-route.yaml
