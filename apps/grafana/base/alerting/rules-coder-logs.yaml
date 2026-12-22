@@ -1,2 +1,121 @@
-apiVersion: 1
-groups: []
+{
+  "apiVersion": 1,
+  "groups": [
+    {
+      "orgId": 1,
+      "name": "coder-logs",
+      "folder": "Coder",
+      "interval": "1m",
+      "rules": [
+        {
+          "uid": "coder-logs-error-rate",
+          "title": "CoderErrorRate",
+          "condition": "C",
+          "for": "5m",
+          "noDataState": "OK",
+          "execErrState": "Error",
+          "labels": {
+            "severity": "warning",
+            "component": "coder"
+          },
+          "annotations": {
+            "summary": "Más de 10 errores de coderd en 10 minutos",
+            "runbook": "docs/runbooks/coder-logs.md"
+          },
+          "data": [
+            {
+              "refId": "A",
+              "datasourceUid": "loki",
+              "relativeTimeRange": {
+                "from": 600,
+                "to": 0
+              },
+              "model": {
+                "refId": "A",
+                "expr": "sum(count_over_time({k8s_namespace_name=\"coder\", k8s_container_name=\"coder\"} | detected_level=\"error\" [10m]))",
+                "queryType": "instant"
+              }
+            },
+            {
+              "refId": "C",
+              "datasourceUid": "__expr__",
+              "relativeTimeRange": {
+                "from": 0,
+                "to": 0
+              },
+              "model": {
+                "refId": "C",
+                "type": "threshold",
+                "expression": "A",
+                "conditions": [
+                  {
+                    "evaluator": {
+                      "type": "gt",
+                      "params": [
+                        10
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "uid": "coder-logs-db-fatal",
+          "title": "CoderDBFatal",
+          "condition": "C",
+          "for": "0s",
+          "noDataState": "OK",
+          "execErrState": "Error",
+          "labels": {
+            "severity": "critical",
+            "component": "coder"
+          },
+          "annotations": {
+            "summary": "PostgreSQL de Coder ha registrado FATAL o PANIC",
+            "runbook": "docs/runbooks/coder-logs.md"
+          },
+          "data": [
+            {
+              "refId": "A",
+              "datasourceUid": "loki",
+              "relativeTimeRange": {
+                "from": 300,
+                "to": 0
+              },
+              "model": {
+                "refId": "A",
+                "expr": "sum(count_over_time({k8s_namespace_name=\"coder\", k8s_pod_name=~\"coder-db-.*\"} | json | record_error_severity=~\"FATAL|PANIC\" [5m]))",
+                "queryType": "instant"
+              }
+            },
+            {
+              "refId": "C",
+              "datasourceUid": "__expr__",
+              "relativeTimeRange": {
+                "from": 0,
+                "to": 0
+              },
+              "model": {
+                "refId": "C",
+                "type": "threshold",
+                "expression": "A",
+                "conditions": [
+                  {
+                    "evaluator": {
+                      "type": "gt",
+                      "params": [
+                        0
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
