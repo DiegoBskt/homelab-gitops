@@ -92,6 +92,7 @@ GET por rango, HEAD, copy, multi-delete, lifecycle, y rechazo con 403 sin creden
 | `kv/platform/s3` | `seaweedfs-s3-config` (`storage`) | `seaweedfs_s3_config`: JSON `{"identities":[{"name":"platform","credentials":[{"accessKey":…,"secretKey":…}],"actions":["Admin","Read","Write","List","Tagging"]}]}` construido con `target.template` |
 | `kv/platform/github-oauth`, `kv/platform/dex` | `dex-env` (`dex`), `headlamp-oidc` (`headlamp`) | ver `apps/platform-secrets/base/dex.yaml` |
 | `kv/platform/argocd` (`oidc-client-secret`, `admin-password`) | `argocd-oidc` (`argocd`), `dex-env` (`dex`) | `clientSecret`, `ARGOCD_CLIENT_SECRET` |
+| `kv/platform/sso` (`grafana-client-secret`, `openbao-client-secret`) | `grafana-oidc` (`observability`), `dex-env` (`dex`) | `client-secret`, `*_CLIENT_SECRET` |
 | `kv/platform/grafana` (`admin-user`, `admin-password`) | `grafana-admin` (`observability`) | `admin-user`, `admin-password` |
 
 - **Siembra y arranque de OpenBao (A escribe los scripts; los ejecuta el orquestador):**

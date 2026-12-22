@@ -6,6 +6,10 @@ injector:
 csi:
   enabled: false
 server:
+  # Para el login OIDC. El StatefulSet es OnDelete: tras cambiarlo hay que borrar el pod y hacer unseal.
+  hostAliases:
+    - ip: 10.11.250.10   # Service envoy-gateway-system/eg-internal
+      hostnames: [dex.hub.localtest.me]
   # HTTP sin TLS dentro del clúster (contrato seccion 5). Almacenamiento pebbledb en PVC pequeño.
   resources:
     requests: {cpu: 50m, memory: 128Mi}

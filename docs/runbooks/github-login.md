@@ -20,6 +20,11 @@ Los pasos 3 y 4 hay que repetirlos si se recrea el cluster.
   `argocd login argocd.hub.localtest.me --sso --grpc-web`. Solo `DiegoBskt` tiene rol (`apps/argocd/base/rbac.yaml`).
   Emergencia: usuario `admin`, contrasena en OpenBao `kv/platform/argocd` (`bootstrap/scripts/argocd-access.sh`).
 
+- Grafana: `https://grafana.hub.localtest.me` -> "Sign in with GitHub". Emergencia: `admin` (OpenBao `kv/platform/grafana`).
+- OpenBao: `https://openbao.hub.localtest.me` -> metodo "OIDC", rol vacio, "Sign in with OIDC Provider" (abre una
+  ventana emergente). CLI: `bao login -method=oidc`. Se configura con `bootstrap/scripts/openbao-oidc.sh`.
+  Emergencia: root token. Ojo: quien pueda cambiar Dex (push a `main`) puede acabar entrando como admin.
+
 Los tokens duran 8 h.
 
 ## Si falla

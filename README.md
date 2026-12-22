@@ -15,7 +15,7 @@ de lenguaje local.
 | Cluster | kind (1 control-plane + 2 workers, Kubernetes 1.37), Cilium 1.20 sin kube-proxy, Hubble |
 | GitOps | Argo CD 3.5 (app-of-apps), Kustomize; Helm solo como fuente de charts |
 | Entrada y TLS | Envoy Gateway (Gateway API), cert-manager con CA local |
-| Identidad | Dex (OIDC con GitHub) para el API server, Argo CD, Headlamp y Coder |
+| Identidad | Dex (OIDC con GitHub) para el API server, Argo CD, Grafana, OpenBao, Headlamp y Coder |
 | Secretos | OpenBao + External Secrets |
 | Observabilidad | OpenTelemetry Collector, Mimir, Loki, Tempo, Grafana, SeaweedFS (S3), node-exporter, kube-state-metrics |
 | Desarrollo con agentes | Coder 2.40 + Coder Agents, PostgreSQL (CloudNativePG), Ollama en el host |
@@ -27,11 +27,11 @@ Todos resuelven a `127.0.0.1`:
 | URL | Servicio | Entrada |
 |---|---|---|
 | `https://argocd.hub.localtest.me` | Argo CD | GitHub (`admin` local de emergencia en OpenBao) |
-| `https://grafana.hub.localtest.me` | Grafana | usuario `admin` (contrasena en OpenBao) |
+| `https://grafana.hub.localtest.me` | Grafana | GitHub (`admin` local de emergencia en OpenBao) |
 | `https://headlamp.hub.localtest.me` | Headlamp | GitHub |
 | `https://coder.hub.localtest.me` | Coder y Agents | GitHub |
 | `https://hubble.hub.localtest.me` | Hubble UI | sin login |
-| `https://openbao.hub.localtest.me` | OpenBao | token |
+| `https://openbao.hub.localtest.me` | OpenBao | GitHub, metodo OIDC (root token de emergencia) |
 
 `kubectl`: contexto `kind-hub` (certificado, emergencia) o `hub-github` (login con GitHub).
 
@@ -56,7 +56,7 @@ Este orden sale de los scripts; **no se ha probado una reconstruccion completa d
 5. `bootstrap/scripts/apiserver-oidc.sh` y `bootstrap/scripts/kubectl-github-login.sh`
 6. `bootstrap/scripts/ollama-install.sh mimo-v2.6:9b-q4_K_M`
 7. `bootstrap/scripts/coder-setup.sh configure <correo-de-github>`
-8. `bootstrap/scripts/argocd-access.sh password`
+8. `bootstrap/scripts/argocd-access.sh password` y `bootstrap/scripts/openbao-oidc.sh`
 9. Crear una GitHub App y ejecutar `bootstrap/scripts/coder-github-secret.sh` ([runbook](docs/runbooks/coder.md)).
 
 Para usarlo con otra cuenta hay que cambiar `DiegoBskt` en `apps/dex/base/rbac.yaml`, el repositorio en

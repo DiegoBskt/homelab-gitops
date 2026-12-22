@@ -12,7 +12,7 @@
 #  5. auth kubernetes: kubernetes_host=https://kubernetes.default.svc:443; usa el token y la CA del propio pod
 #     (el chart crea el ClusterRoleBinding system:auth-delegator para su ServiceAccount).
 #  6. rol 'eso' ligado al ServiceAccount external-secrets/external-secrets con la policy 'eso-read'.
-#  7. siembra kv/platform/s3 (access-key, secret-key) y kv/platform/grafana (admin-user=admin, admin-password)
+#  7. siembra kv/platform/sso (clientes OIDC de Grafana y OpenBao), kv/platform/s3 (access-key, secret-key) y kv/platform/grafana (admin-user=admin, admin-password)
 #     SOLO si no existen; los aleatorios se generan dentro del pod y nunca salen de el. `-cas=0` hace la
 #     creacion atomica (falla si alguien la creo en medio).
 # Solo imprime rutas y estados. Requiere: kubectl, jq. Variables: KUBE_CONTEXT, BAO_NAMESPACE, BAO_POD, BAO_INIT_FILE.
@@ -100,5 +100,6 @@ seed() { # $1 = ruta bajo kv/ ; $2 = script sh (dentro del pod) que escribe el J
 rnd='tr -dc A-Za-z0-9 </dev/urandom | head -c'
 seed platform/s3 "printf '{\"access-key\":\"%s\",\"secret-key\":\"%s\"}' \"\$(tr -dc A-Z0-9 </dev/urandom | head -c 20)\" \"\$($rnd 40)\""
 seed platform/grafana "printf '{\"admin-user\":\"admin\",\"admin-password\":\"%s\"}' \"\$($rnd 32)\""
+seed platform/sso "printf '{\"grafana-client-secret\":\"%s\",\"openbao-client-secret\":\"%s\"}' \"\$($rnd 40)\" \"\$($rnd 40)\""
 
-log "listo. Rutas: kv/platform/s3, kv/platform/grafana. Siguiente: comprobar que el ClusterSecretStore 'openbao' esta Ready."
+log "listo. Rutas: kv/platform/s3, kv/platform/grafana, kv/platform/sso. Siguiente: comprobar que el ClusterSecretStore 'openbao' esta Ready."

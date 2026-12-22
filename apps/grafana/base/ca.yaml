@@ -1,0 +1,11 @@
+# Solo para tener la CA local (ca.crt): Grafana habla con https://dex.hub.localtest.me.
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: grafana-local-ca
+  labels: {app.kubernetes.io/part-of: homelab}
+spec:
+  secretName: grafana-local-ca
+  dnsNames: [grafana.observability.svc]
+  privateKey: {algorithm: ECDSA, size: 256}
+  issuerRef: {name: local-ca, kind: ClusterIssuer, group: cert-manager.io}

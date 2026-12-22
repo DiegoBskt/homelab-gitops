@@ -41,6 +41,17 @@ staticClients:
     public: true
     redirectURIs:
       - http://localhost:8085/auth/callback
+  - id: grafana
+    name: Grafana
+    secretEnv: GRAFANA_CLIENT_SECRET
+    redirectURIs:
+      - https://grafana.hub.localtest.me/login/generic_oauth
+  - id: openbao
+    name: OpenBao
+    secretEnv: OPENBAO_CLIENT_SECRET
+    redirectURIs:
+      - https://openbao.hub.localtest.me/ui/vault/auth/oidc/oidc/callback
+      - http://localhost:8250/oidc/callback
   # kubectl (plugin kubelogin): cliente publico con PKCE, callback en la maquina local.
   - id: kubernetes
     name: kubectl

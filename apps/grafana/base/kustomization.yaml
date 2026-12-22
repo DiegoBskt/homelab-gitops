@@ -3,6 +3,9 @@ kind: Kustomization
 # Todo el contenido vive en el namespace observability (lo crea apps/namespaces).
 namespace: observability
 
+resources:
+  - ca.yaml
+
 # Dashboards como codigo: un ConfigMap por carpeta de Grafana, montado como fichero (provider "file").
 # - Sin sidecar: ahorra un contenedor (~50 MiB) y los permisos RBAC para listar ConfigMaps.
 # - disableNameSuffixHash: el chart referencia los ConfigMaps por nombre fijo (extraConfigmapMounts).
@@ -77,7 +80,33 @@ helmCharts:
         prometheus.io/path: /metrics
       podLabels:
         app.kubernetes.io/part-of: homelab
+      # Login con GitHub por Dex. El admin local (Secret grafana-admin) queda como emergencia.
+      envValueFrom:
+        GF_AUTH_GENERIC_OAUTH_CLIENT_SECRET:
+          secretKeyRef: {name: grafana-oidc, key: client-secret}
+      env:
+        SSL_CERT_DIR: /local-ca
+      extraSecretMounts:
+        - {name: local-ca, secretName: grafana-local-ca, mountPath: /local-ca, readOnly: true}
+      hostAliases:
+        - ip: 10.11.250.10   # Service envoy-gateway-system/eg-internal
+          hostnames: [dex.hub.localtest.me]
       grafana.ini:
+        auth.generic_oauth:
+          enabled: true
+          name: GitHub
+          client_id: grafana
+          scopes: openid profile email
+          auth_url: https://dex.hub.localtest.me/auth
+          token_url: https://dex.hub.localtest.me/token
+          api_url: https://dex.hub.localtest.me/userinfo
+          use_pkce: true
+          login_attribute_path: preferred_username
+          # strict: cualquier cuenta de GitHub que no sea esta se rechaza (no se le crea usuario).
+          role_attribute_path: "preferred_username == 'DiegoBskt' && 'GrafanaAdmin'"
+          role_attribute_strict: true
+          allow_assign_grafana_admin: true
+          allow_sign_up: true
         server:
           root_url: https://grafana.hub.localtest.me
           domain: grafana.hub.localtest.me
