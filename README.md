@@ -30,7 +30,7 @@ Todos resuelven a `127.0.0.1`:
 | `https://grafana.hub.localtest.me` | Grafana | GitHub (`admin` local de emergencia en OpenBao) |
 | `https://headlamp.hub.localtest.me` | Headlamp | GitHub |
 | `https://coder.hub.localtest.me` | Coder y Agents | GitHub |
-| `https://hubble.hub.localtest.me` | Hubble UI | GitHub (lo exige Envoy Gateway) |
+| `https://hubble.hub.localtest.me` | Hubble UI | GitHub (lo exige Envoy Gateway; Cilium cierra el acceso directo) |
 | `https://openbao.hub.localtest.me` | OpenBao | GitHub, metodo OIDC (root token de emergencia) |
 
 `kubectl`: contexto `kind-hub` (certificado, emergencia) o `hub-github` (login con GitHub).

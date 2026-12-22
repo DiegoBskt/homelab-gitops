@@ -1,0 +1,20 @@
+# El login lo pone el Gateway (securitypolicy.yaml): aqui se impide saltarselo yendo directo al pod.
+# Solo entra el proxy de Envoy. El propio nodo (sondas y pods con hostNetwork en el) sigue llegando,
+# y `kubectl port-forward` tambien, pero exige permisos de Kubernetes.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: hubble-ui
+  namespace: kube-system
+  labels: {app.kubernetes.io/part-of: homelab}
+spec:
+  endpointSelector:
+    matchLabels: {k8s-app: hubble-ui}
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: envoy-gateway-system
+            gateway.envoyproxy.io/owning-gateway-name: eg
+            gateway.envoyproxy.io/owning-gateway-namespace: gateway-system
+      toPorts:
+        - ports: [{port: "8081", protocol: TCP}]

@@ -1,6 +1,6 @@
 # Hubble UI no tiene login propio: lo pone Envoy Gateway contra Dex.
 # oidc autentica (cualquier cuenta de GitHub); jwt + authorization dejan pasar solo a DiegoBskt.
-# No protege el acceso directo al Service hubble-ui desde dentro del cluster.
+# El acceso directo al pod desde dentro del cluster lo cierra networkpolicy.yaml.
 apiVersion: gateway.envoyproxy.io/v1alpha1
 kind: SecurityPolicy
 metadata:
