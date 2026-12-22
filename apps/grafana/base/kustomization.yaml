@@ -32,6 +32,7 @@ configMapGenerator:
       - dashboards/platform/envoy-proxy-global.json
       - dashboards/platform/envoy-clusters.json
       - dashboards/platform/argocd.json
+      - dashboards/platform/cluster-resumen.json
   - name: grafana-dashboards-explore
     files:
       - dashboards/explore/logs-explorer.json
