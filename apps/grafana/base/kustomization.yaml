@@ -41,6 +41,11 @@ configMapGenerator:
   - name: grafana-dashboards-coder
     files:
       - dashboards/coder/coder-status.json
+      - dashboards/coder/coder-coderd.json
+      - dashboards/coder/coder-provisioners.json
+      - dashboards/coder/coder-workspaces.json
+      - dashboards/coder/coder-workspace-detail.json
+      - dashboards/coder/coder-postgresql.json
       - dashboards/coder/coder-logs.json
   - name: grafana-alerting-coder
     files:

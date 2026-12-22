@@ -1,2 +1,573 @@
-apiVersion: 1
-groups: []
+{
+ "apiVersion": 1,
+ "groups": [
+  {
+   "orgId": 1,
+   "name": "coder-metrics",
+   "folder": "Coder",
+   "interval": "1m",
+   "rules": [
+    {
+     "uid": "coder-down",
+     "title": "CoderDown",
+     "condition": "C",
+     "for": "5m",
+     "noDataState": "Alerting",
+     "execErrState": "Error",
+     "labels": {
+      "severity": "critical",
+      "component": "coder"
+     },
+     "annotations": {
+      "summary": "coderd no responde al scrape de metricas",
+      "description": "No hay ninguna replica de coderd arriba (o no llegan sus metricas).",
+      "action": "kubectl -n coder get pods; kubectl -n coder logs deploy/coder --tail=100. Si el pod esta bien, revisar otel-gateway.",
+      "runbook": "docs/runbooks/coder-alerts.md"
+     },
+     "data": [
+      {
+       "refId": "A",
+       "datasourceUid": "mimir",
+       "relativeTimeRange": {
+        "from": 600,
+        "to": 0
+       },
+       "model": {
+        "refId": "A",
+        "expr": "sum(up{job=\"coder/coder\"})",
+        "instant": true
+       }
+      },
+      {
+       "refId": "C",
+       "datasourceUid": "__expr__",
+       "relativeTimeRange": {
+        "from": 0,
+        "to": 0
+       },
+       "model": {
+        "refId": "C",
+        "type": "threshold",
+        "expression": "A",
+        "conditions": [
+         {
+          "evaluator": {
+           "type": "lt",
+           "params": [
+            1
+           ]
+          }
+         }
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "uid": "coder-healthz",
+     "title": "CoderHealthz",
+     "condition": "C",
+     "for": "5m",
+     "noDataState": "Alerting",
+     "execErrState": "Error",
+     "labels": {
+      "severity": "critical",
+      "component": "coder"
+     },
+     "annotations": {
+      "summary": "La sonda /healthz de Coder falla",
+      "description": "El Service de Coder no devuelve 2xx, o la sonda no envia datos.",
+      "action": "Revisar pod y endpoints (kubectl -n coder get pods,endpoints) y los logs de coderd y otel-gateway.",
+      "runbook": "docs/runbooks/coder-alerts.md"
+     },
+     "data": [
+      {
+       "refId": "A",
+       "datasourceUid": "mimir",
+       "relativeTimeRange": {
+        "from": 600,
+        "to": 0
+       },
+       "model": {
+        "refId": "A",
+        "expr": "max(httpcheck_status{http_status_class=\"2xx\",http_url=~\".*coder.*\"})",
+        "instant": true
+       }
+      },
+      {
+       "refId": "C",
+       "datasourceUid": "__expr__",
+       "relativeTimeRange": {
+        "from": 0,
+        "to": 0
+       },
+       "model": {
+        "refId": "C",
+        "type": "threshold",
+        "expression": "A",
+        "conditions": [
+         {
+          "evaluator": {
+           "type": "lt",
+           "params": [
+            1
+           ]
+          }
+         }
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "uid": "coder-restarts",
+     "title": "CoderRestarts",
+     "condition": "C",
+     "for": "1m",
+     "noDataState": "OK",
+     "execErrState": "Error",
+     "labels": {
+      "severity": "warning",
+      "component": "coder"
+     },
+     "annotations": {
+      "summary": "Pod {{ $labels.pod }} se reinicia en bucle",
+      "description": "Mas de un reinicio en 10 minutos en el namespace coder (coderd o su base de datos).",
+      "action": "kubectl -n coder describe pod (motivo, OOMKilled) y kubectl -n coder logs --previous.",
+      "runbook": "docs/runbooks/coder-alerts.md"
+     },
+     "data": [
+      {
+       "refId": "A",
+       "datasourceUid": "mimir",
+       "relativeTimeRange": {
+        "from": 600,
+        "to": 0
+       },
+       "model": {
+        "refId": "A",
+        "expr": "sum by (pod) (increase(kube_pod_container_status_restarts_total{namespace=\"coder\"}[10m]))",
+        "instant": true
+       }
+      },
+      {
+       "refId": "C",
+       "datasourceUid": "__expr__",
+       "relativeTimeRange": {
+        "from": 0,
+        "to": 0
+       },
+       "model": {
+        "refId": "C",
+        "type": "threshold",
+        "expression": "A",
+        "conditions": [
+         {
+          "evaluator": {
+           "type": "gt",
+           "params": [
+            1
+           ]
+          }
+         }
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "uid": "coder-memory-warning",
+     "title": "CoderMemoryHigh",
+     "condition": "C",
+     "for": "10m",
+     "noDataState": "OK",
+     "execErrState": "Error",
+     "labels": {
+      "severity": "warning",
+      "component": "coder"
+     },
+     "annotations": {
+      "summary": "Pod {{ $labels.pod }} usa mas del 80% de su limite de memoria",
+      "description": "Riesgo de OOMKill en coderd o PostgreSQL.",
+      "action": "Mirar Coder / Control plane o PostgreSQL; si es sostenido, subir el limite en apps/coder.",
+      "runbook": "docs/runbooks/coder-alerts.md"
+     },
+     "data": [
+      {
+       "refId": "A",
+       "datasourceUid": "mimir",
+       "relativeTimeRange": {
+        "from": 600,
+        "to": 0
+       },
+       "model": {
+        "refId": "A",
+        "expr": "max by (pod) (container_memory_working_set_bytes{namespace=\"coder\",container!=\"\"}) / max by (pod) (kube_pod_container_resource_limits{namespace=\"coder\",resource=\"memory\"})",
+        "instant": true
+       }
+      },
+      {
+       "refId": "C",
+       "datasourceUid": "__expr__",
+       "relativeTimeRange": {
+        "from": 0,
+        "to": 0
+       },
+       "model": {
+        "refId": "C",
+        "type": "threshold",
+        "expression": "A",
+        "conditions": [
+         {
+          "evaluator": {
+           "type": "gt",
+           "params": [
+            0.8
+           ]
+          }
+         }
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "uid": "coder-memory-critical",
+     "title": "CoderMemoryCritical",
+     "condition": "C",
+     "for": "10m",
+     "noDataState": "OK",
+     "execErrState": "Error",
+     "labels": {
+      "severity": "critical",
+      "component": "coder"
+     },
+     "annotations": {
+      "summary": "Pod {{ $labels.pod }} usa mas del 90% de su limite de memoria",
+      "description": "Riesgo de OOMKill en coderd o PostgreSQL.",
+      "action": "Mirar Coder / Control plane o PostgreSQL; si es sostenido, subir el limite en apps/coder.",
+      "runbook": "docs/runbooks/coder-alerts.md"
+     },
+     "data": [
+      {
+       "refId": "A",
+       "datasourceUid": "mimir",
+       "relativeTimeRange": {
+        "from": 600,
+        "to": 0
+       },
+       "model": {
+        "refId": "A",
+        "expr": "max by (pod) (container_memory_working_set_bytes{namespace=\"coder\",container!=\"\"}) / max by (pod) (kube_pod_container_resource_limits{namespace=\"coder\",resource=\"memory\"})",
+        "instant": true
+       }
+      },
+      {
+       "refId": "C",
+       "datasourceUid": "__expr__",
+       "relativeTimeRange": {
+        "from": 0,
+        "to": 0
+       },
+       "model": {
+        "refId": "C",
+        "type": "threshold",
+        "expression": "A",
+        "conditions": [
+         {
+          "evaluator": {
+           "type": "gt",
+           "params": [
+            0.9
+           ]
+          }
+         }
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "uid": "coder-build-failures",
+     "title": "CoderWorkspaceBuildFailures",
+     "condition": "C",
+     "for": "0s",
+     "noDataState": "OK",
+     "execErrState": "Error",
+     "labels": {
+      "severity": "warning",
+      "component": "coder"
+     },
+     "annotations": {
+      "summary": "Fallan builds de workspaces",
+      "description": "Dos o mas builds fallidas en 10 minutos; suele ser la plantilla o el cluster.",
+      "action": "Abrir el log de la build en la UI de Coder y Coder / Logs (provisioner/terraform). Revisar la plantilla y la cuota de coder-workspaces.",
+      "runbook": "docs/runbooks/coder-alerts.md"
+     },
+     "data": [
+      {
+       "refId": "A",
+       "datasourceUid": "mimir",
+       "relativeTimeRange": {
+        "from": 600,
+        "to": 0
+       },
+       "model": {
+        "refId": "A",
+        "expr": "sum(coderd_workspace_builds_total{status=\"failed\"}) - (sum(coderd_workspace_builds_total{status=\"failed\"} offset 10m) or vector(0))",
+        "instant": true
+       }
+      },
+      {
+       "refId": "C",
+       "datasourceUid": "__expr__",
+       "relativeTimeRange": {
+        "from": 0,
+        "to": 0
+       },
+       "model": {
+        "refId": "C",
+        "type": "threshold",
+        "expression": "A",
+        "conditions": [
+         {
+          "evaluator": {
+           "type": "gt",
+           "params": [
+            1
+           ]
+          }
+         }
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "uid": "coder-no-provisioners",
+     "title": "CoderNoProvisioners",
+     "condition": "C",
+     "for": "5m",
+     "noDataState": "OK",
+     "execErrState": "Error",
+     "labels": {
+      "severity": "critical",
+      "component": "coder"
+     },
+     "annotations": {
+      "summary": "No hay provisioners: no se pueden construir workspaces",
+      "description": "Coder registra cero provisioner daemons (health code EPD01).",
+      "action": "Revisar CODER_PROVISIONER_DAEMONS y los logs de coderd (provisionerd).",
+      "runbook": "docs/runbooks/coder-alerts.md"
+     },
+     "data": [
+      {
+       "refId": "A",
+       "datasourceUid": "mimir",
+       "relativeTimeRange": {
+        "from": 600,
+        "to": 0
+       },
+       "model": {
+        "refId": "A",
+        "expr": "sum(coderd_provisionerd_num_daemons)",
+        "instant": true
+       }
+      },
+      {
+       "refId": "C",
+       "datasourceUid": "__expr__",
+       "relativeTimeRange": {
+        "from": 0,
+        "to": 0
+       },
+       "model": {
+        "refId": "C",
+        "type": "threshold",
+        "expression": "A",
+        "conditions": [
+         {
+          "evaluator": {
+           "type": "lt",
+           "params": [
+            1
+           ]
+          }
+         }
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "uid": "coder-pubsub",
+     "title": "CoderPubsubDisconnected",
+     "condition": "C",
+     "for": "5m",
+     "noDataState": "OK",
+     "execErrState": "Error",
+     "labels": {
+      "severity": "warning",
+      "component": "coder"
+     },
+     "annotations": {
+      "summary": "Pubsub de Coder desconectado ({{ $labels.backend }})",
+      "description": "coderd pierde eventos entre componentes (health code EPS01).",
+      "action": "Comprobar PostgreSQL y los logs de coderd (nats/pubsub); si persiste, reiniciar el deployment de coder.",
+      "runbook": "docs/runbooks/coder-alerts.md"
+     },
+     "data": [
+      {
+       "refId": "A",
+       "datasourceUid": "mimir",
+       "relativeTimeRange": {
+        "from": 600,
+        "to": 0
+       },
+       "model": {
+        "refId": "A",
+        "expr": "min by (backend) (coder_pubsub_connected)",
+        "instant": true
+       }
+      },
+      {
+       "refId": "C",
+       "datasourceUid": "__expr__",
+       "relativeTimeRange": {
+        "from": 0,
+        "to": 0
+       },
+       "model": {
+        "refId": "C",
+        "type": "threshold",
+        "expression": "A",
+        "conditions": [
+         {
+          "evaluator": {
+           "type": "lt",
+           "params": [
+            1
+           ]
+          }
+         }
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "uid": "coder-db-down",
+     "title": "CoderDBDown",
+     "condition": "C",
+     "for": "2m",
+     "noDataState": "Alerting",
+     "execErrState": "Error",
+     "labels": {
+      "severity": "critical",
+      "component": "coder"
+     },
+     "annotations": {
+      "summary": "PostgreSQL de Coder caido",
+      "description": "El exporter de CloudNativePG no responde o no hay datos.",
+      "action": "kubectl -n coder get cluster,pods; kubectl -n coder logs coder-db-1. No borrar el pod ni el PVC: no hay backups.",
+      "runbook": "docs/runbooks/coder-alerts.md"
+     },
+     "data": [
+      {
+       "refId": "A",
+       "datasourceUid": "mimir",
+       "relativeTimeRange": {
+        "from": 600,
+        "to": 0
+       },
+       "model": {
+        "refId": "A",
+        "expr": "max(cnpg_collector_up{job=\"coder/postgresql\"})",
+        "instant": true
+       }
+      },
+      {
+       "refId": "C",
+       "datasourceUid": "__expr__",
+       "relativeTimeRange": {
+        "from": 0,
+        "to": 0
+       },
+       "model": {
+        "refId": "C",
+        "type": "threshold",
+        "expression": "A",
+        "conditions": [
+         {
+          "evaluator": {
+           "type": "lt",
+           "params": [
+            1
+           ]
+          }
+         }
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "uid": "coder-db-connections",
+     "title": "CoderDBConnections",
+     "condition": "C",
+     "for": "5m",
+     "noDataState": "OK",
+     "execErrState": "Error",
+     "labels": {
+      "severity": "warning",
+      "component": "coder"
+     },
+     "annotations": {
+      "summary": "PostgreSQL de Coder por encima del 80% de max_connections",
+      "description": "Si se agotan, coderd empezara a fallar.",
+      "action": "Mirar Coder / PostgreSQL (conexiones por estado, transaccion mas larga) y los logs de coderd.",
+      "runbook": "docs/runbooks/coder-alerts.md"
+     },
+     "data": [
+      {
+       "refId": "A",
+       "datasourceUid": "mimir",
+       "relativeTimeRange": {
+        "from": 600,
+        "to": 0
+       },
+       "model": {
+        "refId": "A",
+        "expr": "sum(cnpg_backends_total{job=\"coder/postgresql\"}) / max(cnpg_pg_settings_setting{job=\"coder/postgresql\",name=\"max_connections\"})",
+        "instant": true
+       }
+      },
+      {
+       "refId": "C",
+       "datasourceUid": "__expr__",
+       "relativeTimeRange": {
+        "from": 0,
+        "to": 0
+       },
+       "model": {
+        "refId": "C",
+        "type": "threshold",
+        "expression": "A",
+        "conditions": [
+         {
+          "evaluator": {
+           "type": "gt",
+           "params": [
+            0.8
+           ]
+          }
+         }
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
