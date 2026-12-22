@@ -17,6 +17,10 @@ data "coder_external_auth" "github" {
 }
 
 locals {
+  # Coder firma por defecto con el correo de la cuenta; aqui se fuerza siempre una direccion noreply.
+  git_emails = { diegobskt = "23334227+DiegoBskt@users.noreply.github.com" }
+  git_email  = lookup(local.git_emails, data.coder_workspace_owner.me.name, "${data.coder_workspace_owner.me.name}@users.noreply.localhost")
+
   namespace = "coder-workspaces"
   name      = "ws-${lower(data.coder_workspace.me.id)}"
   labels = {
@@ -34,6 +38,8 @@ resource "coder_agent" "main" {
   env = {
     GIT_AUTHOR_NAME     = data.coder_workspace_owner.me.name
     GIT_COMMITTER_NAME  = data.coder_workspace_owner.me.name
+    GIT_AUTHOR_EMAIL    = local.git_email
+    GIT_COMMITTER_EMAIL = local.git_email
   }
 
   # gh para abrir PRs; el token lo pide a Coder en cada llamada (no se guarda en disco).
