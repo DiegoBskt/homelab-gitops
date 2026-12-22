@@ -33,6 +33,10 @@ configMapGenerator:
       - dashboards/platform/envoy-clusters.json
       - dashboards/platform/argocd.json
       - dashboards/platform/cluster-resumen.json
+      - dashboards/platform/pc-hardware.json
+  - name: grafana-alerting
+    files:
+      - alerting.yaml
   - name: grafana-dashboards-explore
     files:
       - dashboards/explore/logs-explorer.json
@@ -91,6 +95,8 @@ helmCharts:
         app.kubernetes.io/part-of: homelab
       # Login con GitHub por Dex. El admin local (Secret grafana-admin) queda como emergencia.
       envValueFrom:
+        DISCORD_WEBHOOK_URL:
+          secretKeyRef: {name: grafana-discord, key: webhook-url}
         GF_AUTH_GENERIC_OAUTH_CLIENT_SECRET:
           secretKeyRef: {name: grafana-oidc, key: client-secret}
       env:
@@ -230,6 +236,7 @@ helmCharts:
             - {name: explore, orgId: 1, folder: Explorar, type: file, disableDeletion: true, allowUiUpdates: false, updateIntervalSeconds: 30, options: {path: /var/lib/grafana-dashboards/explore}}
             - {name: coder, orgId: 1, folder: Coder, type: file, disableDeletion: true, allowUiUpdates: false, updateIntervalSeconds: 30, options: {path: /var/lib/grafana-dashboards/coder}}
       extraConfigmapMounts:
+        - {name: alerting, mountPath: /etc/grafana/provisioning/alerting, configMap: grafana-alerting, readOnly: true}
         - {name: dashboards-kubernetes, mountPath: /var/lib/grafana-dashboards/kubernetes, configMap: grafana-dashboards-kubernetes, readOnly: true}
         - {name: dashboards-platform, mountPath: /var/lib/grafana-dashboards/platform, configMap: grafana-dashboards-platform, readOnly: true}
         - {name: dashboards-explore, mountPath: /var/lib/grafana-dashboards/explore, configMap: grafana-dashboards-explore, readOnly: true}

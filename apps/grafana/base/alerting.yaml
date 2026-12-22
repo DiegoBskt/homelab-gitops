@@ -1,0 +1,818 @@
+# Generado: reglas, destino (Discord) y politica. JSON es YAML valido. Cambios: reiniciar Grafana.
+{
+ "apiVersion": 1,
+ "contactPoints": [
+  {
+   "orgId": 1,
+   "name": "discord",
+   "receivers": [
+    {
+     "uid": "discord",
+     "type": "discord",
+     "settings": {
+      "url": "$DISCORD_WEBHOOK_URL"
+     }
+    }
+   ]
+  }
+ ],
+ "policies": [
+  {
+   "orgId": 1,
+   "receiver": "discord",
+   "group_by": [
+    "alertname"
+   ],
+   "group_wait": "30s",
+   "group_interval": "5m",
+   "repeat_interval": "4h"
+  }
+ ],
+ "groups": [
+  {
+   "orgId": 1,
+   "name": "pc",
+   "folder": "Alertas",
+   "interval": "1m",
+   "rules": [
+    {
+     "uid": "pc-cpu-temp",
+     "title": "CPU muy caliente",
+     "condition": "C",
+     "for": "5m",
+     "noDataState": "OK",
+     "execErrState": "OK",
+     "data": [
+      {
+       "refId": "A",
+       "datasourceUid": "mimir",
+       "relativeTimeRange": {
+        "from": 600,
+        "to": 0
+       },
+       "model": {
+        "refId": "A",
+        "expr": "hwinfo_value{reading=\"CPU (Tctl/Tdie)\"}",
+        "instant": true
+       }
+      },
+      {
+       "refId": "C",
+       "datasourceUid": "__expr__",
+       "model": {
+        "refId": "C",
+        "type": "threshold",
+        "expression": "A",
+        "conditions": [
+         {
+          "evaluator": {
+           "type": "gt",
+           "params": [
+            90
+           ]
+          }
+         }
+        ]
+       }
+      }
+     ],
+     "annotations": {
+      "summary": "La CPU pasa de 90 grados (valor: {{ humanize $$values.A.Value }})"
+     },
+     "labels": {
+      "origen": "homelab"
+     }
+    },
+    {
+     "uid": "pc-gpu-temp",
+     "title": "GPU muy caliente",
+     "condition": "C",
+     "for": "5m",
+     "noDataState": "OK",
+     "execErrState": "OK",
+     "data": [
+      {
+       "refId": "A",
+       "datasourceUid": "mimir",
+       "relativeTimeRange": {
+        "from": 600,
+        "to": 0
+       },
+       "model": {
+        "refId": "A",
+        "expr": "hwinfo_value{reading=\"Temperatura de la GPU\"}",
+        "instant": true
+       }
+      },
+      {
+       "refId": "C",
+       "datasourceUid": "__expr__",
+       "model": {
+        "refId": "C",
+        "type": "threshold",
+        "expression": "A",
+        "conditions": [
+         {
+          "evaluator": {
+           "type": "gt",
+           "params": [
+            83
+           ]
+          }
+         }
+        ]
+       }
+      }
+     ],
+     "annotations": {
+      "summary": "La GPU pasa de 83 grados (valor: {{ humanize $$values.A.Value }})"
+     },
+     "labels": {
+      "origen": "homelab"
+     }
+    },
+    {
+     "uid": "pc-gpu-hotspot",
+     "title": "Punto caliente de la GPU",
+     "condition": "C",
+     "for": "5m",
+     "noDataState": "OK",
+     "execErrState": "OK",
+     "data": [
+      {
+       "refId": "A",
+       "datasourceUid": "mimir",
+       "relativeTimeRange": {
+        "from": 600,
+        "to": 0
+       },
+       "model": {
+        "refId": "A",
+        "expr": "hwinfo_value{reading=\"Temperatura de punto caliente de GPU\"}",
+        "instant": true
+       }
+      },
+      {
+       "refId": "C",
+       "datasourceUid": "__expr__",
+       "model": {
+        "refId": "C",
+        "type": "threshold",
+        "expression": "A",
+        "conditions": [
+         {
+          "evaluator": {
+           "type": "gt",
+           "params": [
+            100
+           ]
+          }
+         }
+        ]
+       }
+      }
+     ],
+     "annotations": {
+      "summary": "El punto caliente de la GPU pasa de 100 grados (valor: {{ humanize $$values.A.Value }})"
+     },
+     "labels": {
+      "origen": "homelab"
+     }
+    },
+    {
+     "uid": "pc-disk-temp",
+     "title": "SSD caliente",
+     "condition": "C",
+     "for": "5m",
+     "noDataState": "OK",
+     "execErrState": "OK",
+     "data": [
+      {
+       "refId": "A",
+       "datasourceUid": "mimir",
+       "relativeTimeRange": {
+        "from": 600,
+        "to": 0
+       },
+       "model": {
+        "refId": "A",
+        "expr": "hwinfo_value{reading=\"Temperatura del disco\"}",
+        "instant": true
+       }
+      },
+      {
+       "refId": "C",
+       "datasourceUid": "__expr__",
+       "model": {
+        "refId": "C",
+        "type": "threshold",
+        "expression": "A",
+        "conditions": [
+         {
+          "evaluator": {
+           "type": "gt",
+           "params": [
+            70
+           ]
+          }
+         }
+        ]
+       }
+      }
+     ],
+     "annotations": {
+      "summary": "Un SSD pasa de 70 grados (valor: {{ humanize $$values.A.Value }})"
+     },
+     "labels": {
+      "origen": "homelab"
+     }
+    },
+    {
+     "uid": "pc-disk-health",
+     "title": "SSD con aviso o fallo",
+     "condition": "C",
+     "for": "1m",
+     "noDataState": "OK",
+     "execErrState": "OK",
+     "data": [
+      {
+       "refId": "A",
+       "datasourceUid": "mimir",
+       "relativeTimeRange": {
+        "from": 600,
+        "to": 0
+       },
+       "model": {
+        "refId": "A",
+        "expr": "hwinfo_value{reading=~\"Fallo de disco|Advertencia de disco\"}",
+        "instant": true
+       }
+      },
+      {
+       "refId": "C",
+       "datasourceUid": "__expr__",
+       "model": {
+        "refId": "C",
+        "type": "threshold",
+        "expression": "A",
+        "conditions": [
+         {
+          "evaluator": {
+           "type": "gt",
+           "params": [
+            0
+           ]
+          }
+         }
+        ]
+       }
+      }
+     ],
+     "annotations": {
+      "summary": "SMART avisa de un problema de disco (valor: {{ humanize $$values.A.Value }})"
+     },
+     "labels": {
+      "origen": "homelab"
+     }
+    },
+    {
+     "uid": "pc-disk-life",
+     "title": "SSD gastado",
+     "condition": "C",
+     "for": "10m",
+     "noDataState": "OK",
+     "execErrState": "OK",
+     "data": [
+      {
+       "refId": "A",
+       "datasourceUid": "mimir",
+       "relativeTimeRange": {
+        "from": 600,
+        "to": 0
+       },
+       "model": {
+        "refId": "A",
+        "expr": "hwinfo_value{reading=\"Vida restante del disco\"}",
+        "instant": true
+       }
+      },
+      {
+       "refId": "C",
+       "datasourceUid": "__expr__",
+       "model": {
+        "refId": "C",
+        "type": "threshold",
+        "expression": "A",
+        "conditions": [
+         {
+          "evaluator": {
+           "type": "lt",
+           "params": [
+            10
+           ]
+          }
+         }
+        ]
+       }
+      }
+     ],
+     "annotations": {
+      "summary": "A un SSD le queda menos del 10 por ciento de vida (valor: {{ humanize $$values.A.Value }})"
+     },
+     "labels": {
+      "origen": "homelab"
+     }
+    },
+    {
+     "uid": "pc-disk-full",
+     "title": "Disco de Windows casi lleno",
+     "condition": "C",
+     "for": "15m",
+     "noDataState": "OK",
+     "execErrState": "OK",
+     "data": [
+      {
+       "refId": "A",
+       "datasourceUid": "mimir",
+       "relativeTimeRange": {
+        "from": 600,
+        "to": 0
+       },
+       "model": {
+        "refId": "A",
+        "expr": "100 * (1 - windows_volume_free_bytes / windows_volume_size_bytes)",
+        "instant": true
+       }
+      },
+      {
+       "refId": "C",
+       "datasourceUid": "__expr__",
+       "model": {
+        "refId": "C",
+        "type": "threshold",
+        "expression": "A",
+        "conditions": [
+         {
+          "evaluator": {
+           "type": "gt",
+           "params": [
+            90
+           ]
+          }
+         }
+        ]
+       }
+      }
+     ],
+     "annotations": {
+      "summary": "Una unidad esta por encima del 90 por ciento (valor: {{ humanize $$values.A.Value }})"
+     },
+     "labels": {
+      "origen": "homelab"
+     }
+    },
+    {
+     "uid": "pc-whea",
+     "title": "Error de hardware (WHEA)",
+     "condition": "C",
+     "for": "0s",
+     "noDataState": "OK",
+     "execErrState": "OK",
+     "data": [
+      {
+       "refId": "A",
+       "datasourceUid": "mimir",
+       "relativeTimeRange": {
+        "from": 600,
+        "to": 0
+       },
+       "model": {
+        "refId": "A",
+        "expr": "delta(hwinfo_value{reading=\"Errores totales\"}[10m])",
+        "instant": true
+       }
+      },
+      {
+       "refId": "C",
+       "datasourceUid": "__expr__",
+       "model": {
+        "refId": "C",
+        "type": "threshold",
+        "expression": "A",
+        "conditions": [
+         {
+          "evaluator": {
+           "type": "gt",
+           "params": [
+            0
+           ]
+          }
+         }
+        ]
+       }
+      }
+     ],
+     "annotations": {
+      "summary": "Windows ha registrado un error de hardware (valor: {{ humanize $$values.A.Value }})"
+     },
+     "labels": {
+      "origen": "homelab"
+     }
+    },
+    {
+     "uid": "pc-12v",
+     "title": "Linea de 12 V fuera de rango",
+     "condition": "C",
+     "for": "2m",
+     "noDataState": "OK",
+     "execErrState": "OK",
+     "data": [
+      {
+       "refId": "A",
+       "datasourceUid": "mimir",
+       "relativeTimeRange": {
+        "from": 600,
+        "to": 0
+       },
+       "model": {
+        "refId": "A",
+        "expr": "hwinfo_value{reading=~\"GPU (PCIe \\\\+12V|8-pin #1) Voltaje de entrada\"}",
+        "instant": true
+       }
+      },
+      {
+       "refId": "C",
+       "datasourceUid": "__expr__",
+       "model": {
+        "refId": "C",
+        "type": "threshold",
+        "expression": "A",
+        "conditions": [
+         {
+          "evaluator": {
+           "type": "outside_range",
+           "params": [
+            11.4,
+            12.6
+           ]
+          }
+         }
+        ]
+       }
+      }
+     ],
+     "annotations": {
+      "summary": "La GPU mide la linea de 12 V fuera de la norma ATX (valor: {{ humanize $$values.A.Value }})"
+     },
+     "labels": {
+      "origen": "homelab"
+     }
+    },
+    {
+     "uid": "pc-cpu-fan",
+     "title": "Ventilador de CPU parado",
+     "condition": "C",
+     "for": "2m",
+     "noDataState": "OK",
+     "execErrState": "OK",
+     "data": [
+      {
+       "refId": "A",
+       "datasourceUid": "mimir",
+       "relativeTimeRange": {
+        "from": 600,
+        "to": 0
+       },
+       "model": {
+        "refId": "A",
+        "expr": "hwinfo_value{reading=\"CPU Ventilador\"}",
+        "instant": true
+       }
+      },
+      {
+       "refId": "C",
+       "datasourceUid": "__expr__",
+       "model": {
+        "refId": "C",
+        "type": "threshold",
+        "expression": "A",
+        "conditions": [
+         {
+          "evaluator": {
+           "type": "lt",
+           "params": [
+            300
+           ]
+          }
+         }
+        ]
+       }
+      }
+     ],
+     "annotations": {
+      "summary": "El ventilador de la CPU casi no gira (valor: {{ humanize $$values.A.Value }})"
+     },
+     "labels": {
+      "origen": "homelab"
+     }
+    },
+    {
+     "uid": "pc-ram",
+     "title": "RAM del PC agotandose",
+     "condition": "C",
+     "for": "10m",
+     "noDataState": "OK",
+     "execErrState": "OK",
+     "data": [
+      {
+       "refId": "A",
+       "datasourceUid": "mimir",
+       "relativeTimeRange": {
+        "from": 600,
+        "to": 0
+       },
+       "model": {
+        "refId": "A",
+        "expr": "hwinfo_value{reading=\"Carga de memoria f\u00edsica\"}",
+        "instant": true
+       }
+      },
+      {
+       "refId": "C",
+       "datasourceUid": "__expr__",
+       "model": {
+        "refId": "C",
+        "type": "threshold",
+        "expression": "A",
+        "conditions": [
+         {
+          "evaluator": {
+           "type": "gt",
+           "params": [
+            95
+           ]
+          }
+         }
+        ]
+       }
+      }
+     ],
+     "annotations": {
+      "summary": "La RAM fisica esta por encima del 95 por ciento (valor: {{ humanize $$values.A.Value }})"
+     },
+     "labels": {
+      "origen": "homelab"
+     }
+    },
+    {
+     "uid": "pc-hwinfo",
+     "title": "HWiNFO no esta enviando",
+     "condition": "C",
+     "for": "10m",
+     "noDataState": "OK",
+     "execErrState": "OK",
+     "data": [
+      {
+       "refId": "A",
+       "datasourceUid": "mimir",
+       "relativeTimeRange": {
+        "from": 600,
+        "to": 0
+       },
+       "model": {
+        "refId": "A",
+        "expr": "max(hwinfo_up)",
+        "instant": true
+       }
+      },
+      {
+       "refId": "C",
+       "datasourceUid": "__expr__",
+       "model": {
+        "refId": "C",
+        "type": "threshold",
+        "expression": "A",
+        "conditions": [
+         {
+          "evaluator": {
+           "type": "lt",
+           "params": [
+            1
+           ]
+          }
+         }
+        ]
+       }
+      }
+     ],
+     "annotations": {
+      "summary": "El agente funciona pero HWiNFO esta cerrado o sin Gadget (valor: {{ humanize $$values.A.Value }})"
+     },
+     "labels": {
+      "origen": "homelab"
+     }
+    }
+   ]
+  },
+  {
+   "orgId": 1,
+   "name": "cluster",
+   "folder": "Alertas",
+   "interval": "1m",
+   "rules": [
+    {
+     "uid": "k8s-bao",
+     "title": "OpenBao sellado",
+     "condition": "C",
+     "for": "5m",
+     "noDataState": "OK",
+     "execErrState": "OK",
+     "data": [
+      {
+       "refId": "A",
+       "datasourceUid": "mimir",
+       "relativeTimeRange": {
+        "from": 600,
+        "to": 0
+       },
+       "model": {
+        "refId": "A",
+        "expr": "max(1 - vault_core_unsealed)",
+        "instant": true
+       }
+      },
+      {
+       "refId": "C",
+       "datasourceUid": "__expr__",
+       "model": {
+        "refId": "C",
+        "type": "threshold",
+        "expression": "A",
+        "conditions": [
+         {
+          "evaluator": {
+           "type": "gt",
+           "params": [
+            0
+           ]
+          }
+         }
+        ]
+       }
+      }
+     ],
+     "annotations": {
+      "summary": "Hay que ejecutar openbao-unseal.sh (valor: {{ humanize $$values.A.Value }})"
+     },
+     "labels": {
+      "origen": "homelab"
+     }
+    },
+    {
+     "uid": "k8s-restarts",
+     "title": "Contenedor reiniciandose",
+     "condition": "C",
+     "for": "5m",
+     "noDataState": "OK",
+     "execErrState": "OK",
+     "data": [
+      {
+       "refId": "A",
+       "datasourceUid": "mimir",
+       "relativeTimeRange": {
+        "from": 600,
+        "to": 0
+       },
+       "model": {
+        "refId": "A",
+        "expr": "sum by (namespace, pod) (increase(kube_pod_container_status_restarts_total[15m]))",
+        "instant": true
+       }
+      },
+      {
+       "refId": "C",
+       "datasourceUid": "__expr__",
+       "model": {
+        "refId": "C",
+        "type": "threshold",
+        "expression": "A",
+        "conditions": [
+         {
+          "evaluator": {
+           "type": "gt",
+           "params": [
+            3
+           ]
+          }
+         }
+        ]
+       }
+      }
+     ],
+     "annotations": {
+      "summary": "Un pod se reinicia en bucle (valor: {{ humanize $$values.A.Value }})"
+     },
+     "labels": {
+      "origen": "homelab"
+     }
+    },
+    {
+     "uid": "k8s-argo",
+     "title": "App de Argo CD degradada",
+     "condition": "C",
+     "for": "15m",
+     "noDataState": "OK",
+     "execErrState": "OK",
+     "data": [
+      {
+       "refId": "A",
+       "datasourceUid": "mimir",
+       "relativeTimeRange": {
+        "from": 600,
+        "to": 0
+       },
+       "model": {
+        "refId": "A",
+        "expr": "count(argocd_app_info{health_status!=\"Healthy\"}) or vector(0)",
+        "instant": true
+       }
+      },
+      {
+       "refId": "C",
+       "datasourceUid": "__expr__",
+       "model": {
+        "refId": "C",
+        "type": "threshold",
+        "expression": "A",
+        "conditions": [
+         {
+          "evaluator": {
+           "type": "gt",
+           "params": [
+            0
+           ]
+          }
+         }
+        ]
+       }
+      }
+     ],
+     "annotations": {
+      "summary": "Hay apps que no estan sanas (valor: {{ humanize $$values.A.Value }})"
+     },
+     "labels": {
+      "origen": "homelab"
+     }
+    },
+    {
+     "uid": "k8s-disk",
+     "title": "Disco de WSL casi lleno",
+     "condition": "C",
+     "for": "15m",
+     "noDataState": "OK",
+     "execErrState": "OK",
+     "data": [
+      {
+       "refId": "A",
+       "datasourceUid": "mimir",
+       "relativeTimeRange": {
+        "from": 600,
+        "to": 0
+       },
+       "model": {
+        "refId": "A",
+        "expr": "max(100 * (1 - node_filesystem_avail_bytes{fstype=\"ext4\"} / node_filesystem_size_bytes{fstype=\"ext4\"}))",
+        "instant": true
+       }
+      },
+      {
+       "refId": "C",
+       "datasourceUid": "__expr__",
+       "model": {
+        "refId": "C",
+        "type": "threshold",
+        "expression": "A",
+        "conditions": [
+         {
+          "evaluator": {
+           "type": "gt",
+           "params": [
+            85
+           ]
+          }
+         }
+        ]
+       }
+      }
+     ],
+     "annotations": {
+      "summary": "El disco virtual de WSL pasa del 85 por ciento (valor: {{ humanize $$values.A.Value }})"
+     },
+     "labels": {
+      "origen": "homelab"
+     }
+    }
+   ]
+  }
+ ]
+}

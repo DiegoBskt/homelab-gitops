@@ -56,6 +56,8 @@ Este orden sale de los scripts; **no se ha probado una reconstruccion completa d
 5. `bootstrap/scripts/apiserver-oidc.sh` y `bootstrap/scripts/kubectl-github-login.sh`
 6. `bootstrap/scripts/ollama-install.sh mimo-v2.6:9b-q4_K_M`
 7. `bootstrap/scripts/coder-setup.sh configure <correo-de-github>`
+Monitorizacion del PC y alertas: [runbook](docs/runbooks/monitoring.md).
+
 8. `bootstrap/scripts/argocd-access.sh password` y `bootstrap/scripts/openbao-oidc.sh`
 9. Crear una GitHub App y ejecutar `bootstrap/scripts/coder-github-secret.sh` ([runbook](docs/runbooks/coder.md)).
 

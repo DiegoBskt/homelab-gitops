@@ -94,6 +94,7 @@ GET por rango, HEAD, copy, multi-delete, lifecycle, y rechazo con 403 sin creden
 | `kv/platform/argocd` (`oidc-client-secret`, `admin-password`) | `argocd-oidc` (`argocd`), `dex-env` (`dex`) | `clientSecret`, `ARGOCD_CLIENT_SECRET` |
 | `kv/platform/sso` (`grafana-client-secret`, `openbao-client-secret`) | `grafana-oidc` (`observability`), `dex-env` (`dex`) | `client-secret`, `*_CLIENT_SECRET` |
 | `kv/platform/hubble` (`client-secret`) | `hubble-oidc` (`kube-system`), `dex-env` (`dex`) | `client-secret`, `HUBBLE_CLIENT_SECRET` |
+| `kv/platform/otlp` (`api-key`), `kv/platform/discord` (`webhook-url`) | `otlp-push`, `grafana-discord` (`observability`) | `windows-host`, `webhook-url` |
 | `kv/platform/grafana` (`admin-user`, `admin-password`) | `grafana-admin` (`observability`) | `admin-user`, `admin-password` |
 
 - **Siembra y arranque de OpenBao (A escribe los scripts; los ejecuta el orquestador):**

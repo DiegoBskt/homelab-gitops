@@ -1,0 +1,28 @@
+# Clave con la que el agente de Windows envia telemetria, y webhook de Discord para las alertas.
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: otlp-push
+  namespace: observability
+  labels: {app.kubernetes.io/part-of: homelab}
+spec:
+  refreshInterval: 15m
+  secretStoreRef: {kind: ClusterSecretStore, name: openbao}
+  target: {name: otlp-push, creationPolicy: Owner}
+  data:
+    - secretKey: windows-host   # nombre del cliente para apiKeyAuth
+      remoteRef: {key: platform/otlp, property: api-key}
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: grafana-discord
+  namespace: observability
+  labels: {app.kubernetes.io/part-of: homelab}
+spec:
+  refreshInterval: 15m
+  secretStoreRef: {kind: ClusterSecretStore, name: openbao}
+  target: {name: grafana-discord, creationPolicy: Owner}
+  data:
+    - secretKey: webhook-url
+      remoteRef: {key: platform/discord, property: webhook-url}

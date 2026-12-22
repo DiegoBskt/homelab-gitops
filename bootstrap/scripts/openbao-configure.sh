@@ -104,4 +104,8 @@ seed platform/sso "printf '{\"grafana-client-secret\":\"%s\",\"openbao-client-se
 
 seed platform/hubble "printf '{\"client-secret\":\"%s\"}' \"\$($rnd 40)\""
 
-log "listo. Rutas: kv/platform/s3, kv/platform/grafana, kv/platform/sso, kv/platform/hubble. Siguiente: comprobar que el ClusterSecretStore 'openbao' esta Ready."
+seed platform/otlp "printf '{\"api-key\":\"%s\"}' \"\$($rnd 40)\""
+# marcador hasta que discord-webhook.sh guarde el de verdad (Grafana no arranca con la URL vacia)
+seed platform/discord "printf '{\"webhook-url\":\"https://discord.invalid/sin-configurar\"}'"
+
+log "listo. Rutas: kv/platform/s3, kv/platform/grafana, kv/platform/sso, kv/platform/hubble, kv/platform/otlp, kv/platform/discord. Siguiente: comprobar que el ClusterSecretStore 'openbao' esta Ready."
