@@ -49,7 +49,7 @@ extraEnvs:
 
 resources:
   requests: {cpu: 50m, memory: 128Mi}
-  limits: {memory: 256Mi}
+  limits: {memory: 512Mi}
 
 # Los ficheros de /var/log/pods son root:root 0640, asi que el agente corre como root (UID 0) pero sin
 # capacidades, sin escalada y con sistema de ficheros raiz de solo lectura. Desviacion respecto a 'runAsNonRoot'.
