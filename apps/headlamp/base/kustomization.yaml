@@ -22,6 +22,8 @@ helmCharts:
         # Login con GitHub via Dex (docs/runbooks/github-login.md). Sigue valiendo pegar un token.
         # Headlamp usa el token del usuario, nunca su ServiceAccount (unsafeUseServiceAccountToken=false).
         unsafeUseServiceAccountToken: false
+        extraArgs:
+          - -oidc-ca-file=/oidc-ca/ca.crt
         oidc:
           secret:
             create: false
@@ -31,8 +33,6 @@ helmCharts:
             enabled: true
             name: headlamp-oidc   # lo crea ESO (apps/platform-secrets)
             hasScopes: true
-      extraArgs:
-        - -oidc-ca-file=/oidc-ca/ca.crt
       hostAliases:
         - ip: 10.11.250.10   # Service envoy-gateway-system/eg-internal
           hostnames: [dex.hub.localtest.me]
