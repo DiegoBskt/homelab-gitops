@@ -16,6 +16,8 @@ spec:
       remoteRef: {key: platform/github-oauth, property: client-id}
     - secretKey: GITHUB_CLIENT_SECRET
       remoteRef: {key: platform/github-oauth, property: client-secret}
+    - secretKey: CODER_CLIENT_SECRET
+      remoteRef: {key: platform/coder, property: oidc-client-secret}
     - secretKey: HEADLAMP_CLIENT_SECRET
       remoteRef: {key: platform/dex, property: headlamp-client-secret}
 ---

@@ -3,6 +3,7 @@ kind: Kustomization
 resources:
   - namespaces.yaml
   - gateway.yaml
+  - coder-tls.yaml
   - service-internal.yaml
 helmCharts:
   - name: gateway-helm

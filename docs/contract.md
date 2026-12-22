@@ -46,7 +46,7 @@ Toda señal lleva la etiqueta/atributo **`cluster=<nombre>`** (ademas de `k8s.cl
 | **E** | Grafana, Headlamp, ruta de Hubble UI | `apps/{grafana,headlamp,hubble-route}/**`, `clusters/hub/applications/{grafana,headlamp,hubble-route}.yaml` |
 
 ## 4. Namespaces (los crea `apps/namespaces`)
-`cert-manager`, `openbao`, `external-secrets`, `storage`, `observability`, `headlamp`, `dex`. Ya existen: `argocd`, `envoy-gateway-system`,
+`cert-manager`, `openbao`, `external-secrets`, `storage`, `observability`, `headlamp`, `dex`, `cnpg-system`, `coder`, `coder-workspaces`. Ya existen: `argocd`, `envoy-gateway-system`,
 `gateway-system`, `kube-system`.
 
 ## 5. Servicios (nombre y puerto exactos; usar `fullnameOverride` o un `Service` adicional)
@@ -61,6 +61,7 @@ Toda señal lleva la etiqueta/atributo **`cluster=<nombre>`** (ademas de `k8s.cl
 | `openbao.openbao.svc.cluster.local` | `8200` (HTTP dentro del clúster en esta version) |
 | `argocd-server.argocd.svc.cluster.local` | `80` (modo `server.insecure`) |
 | `headlamp.headlamp.svc.cluster.local` | `80` |
+| `coder.coder.svc.cluster.local` | `80` (publico: `https://coder.hub.localtest.me`) |
 | `dex.dex.svc.cluster.local` | `5556` (emisor OIDC publico: `https://dex.hub.localtest.me`) |
 | `hubble-ui.kube-system.svc.cluster.local` | `80` (ya existe, lo crea Cilium) |
 

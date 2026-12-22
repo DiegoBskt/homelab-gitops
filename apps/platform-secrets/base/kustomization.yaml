@@ -7,3 +7,4 @@ resources:
   - seaweedfs-s3-config.yaml
   - grafana-admin.yaml
   - dex.yaml
+  - coder.yaml

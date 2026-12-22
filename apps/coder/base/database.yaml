@@ -1,0 +1,13 @@
+# PostgreSQL de Coder (1 instancia, laboratorio). El operador crea el Secret coder-db-app (clave "uri").
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: coder-db
+  labels: {app.kubernetes.io/part-of: homelab}
+  annotations: {argocd.argoproj.io/sync-wave: "1"}
+spec:
+  instances: 1
+  storage: {size: 5Gi}
+  resources:
+    requests: {cpu: 100m, memory: 256Mi}
+    limits: {memory: 768Mi}

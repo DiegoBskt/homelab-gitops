@@ -1,0 +1,70 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+# Coder (control plane + Coder Agents). Puesta en marcha: docs/runbooks/coder.md
+resources:
+  - database.yaml
+  - ca.yaml
+  - networkpolicy.yaml
+helmCharts:
+  - name: coder
+    repo: https://helm.coder.com/v2
+    version: 2.40.2
+    releaseName: coder
+    namespace: coder
+    valuesInline:
+      coder:
+        env:
+          - name: CODER_PG_CONNECTION_URL
+            valueFrom: {secretKeyRef: {name: coder-db-app, key: uri}}
+          - {name: CODER_ACCESS_URL, value: "https://coder.hub.localtest.me"}
+          - {name: CODER_WILDCARD_ACCESS_URL, value: "*.coder.hub.localtest.me"}
+          - {name: CODER_OIDC_ISSUER_URL, value: "https://dex.hub.localtest.me"}
+          - {name: CODER_OIDC_CLIENT_ID, value: coder}
+          - name: CODER_OIDC_CLIENT_SECRET
+            valueFrom: {secretKeyRef: {name: coder-oidc, key: client-secret}}
+          - {name: CODER_OIDC_SCOPES, value: "openid,profile,email"}
+          # Sin alta libre: cualquier cuenta de GitHub pasa por Dex; solo entran usuarios ya creados.
+          - {name: CODER_OIDC_ALLOW_SIGNUPS, value: "false"}
+          - {name: CODER_OIDC_SIGN_IN_TEXT, value: "Entrar con GitHub"}
+          - {name: CODER_OAUTH2_GITHUB_DEFAULT_PROVIDER_ENABLE, value: "false"}
+          - {name: CODER_TELEMETRY_ENABLE, value: "false"}
+          - {name: SSL_CERT_DIR, value: /local-ca}
+        # GitHub App para push/PR (bootstrap/scripts/coder-github-secret.sh). Opcional hasta que exista.
+        envFrom:
+          - secretRef: {name: coder-external-auth, optional: true}
+        hostAliases:
+          - ip: 10.11.250.10   # Service envoy-gateway-system/eg-internal
+            hostnames: [dex.hub.localtest.me, coder.hub.localtest.me]
+        volumes:
+          - name: local-ca
+            secret:
+              secretName: coder-local-ca
+              items: [{key: ca.crt, path: ca.crt}]
+        volumeMounts:
+          - {name: local-ca, mountPath: /local-ca, readOnly: true}
+        resources:
+          requests: {cpu: 250m, memory: 768Mi}
+          limits: {memory: 2Gi}
+        podLabels:
+          app.kubernetes.io/part-of: homelab
+        serviceAccount:
+          # El provisioner solo gestiona recursos en coder-workspaces.
+          workspacePerms: false
+          workspaceNamespaces:
+            - {name: coder-workspaces, workspacePerms: true, enableDeployments: true}
+        service:
+          type: ClusterIP
+        httproute:
+          enable: true
+          parentRefs:
+            - {name: eg, namespace: gateway-system, sectionName: coder}
+            - {name: eg, namespace: gateway-system, sectionName: coder-apps}
+          host: coder.hub.localtest.me
+          wildcardHost: "*.coder.hub.localtest.me"
+patches:
+  # Sin limite de duracion: terminales, agentes y el streaming del chat son conexiones largas.
+  - target: {kind: HTTPRoute, name: coder}
+    patch: |-
+      - op: add
+        path: /spec/rules/0/timeouts
+        value: {request: 0s}

@@ -1,0 +1,13 @@
+# Certificado de Coder y sus apps (*.coder...: un nivel mas que el comodin de *.hub.localtest.me).
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: coder-hub
+  namespace: gateway-system
+  labels: {app.kubernetes.io/part-of: homelab}
+  annotations: {argocd.argoproj.io/sync-wave: "1"}
+spec:
+  secretName: coder-hub-tls
+  dnsNames: [coder.hub.localtest.me, "*.coder.hub.localtest.me"]
+  privateKey: {algorithm: ECDSA, size: 256}
+  issuerRef: {name: local-ca, kind: ClusterIssuer, group: cert-manager.io}

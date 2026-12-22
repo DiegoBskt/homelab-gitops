@@ -1,0 +1,24 @@
+# Solo para tener la CA local (ca.crt) en los namespaces que hablan con *.hub.localtest.me.
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: coder-local-ca
+  namespace: coder
+  labels: {app.kubernetes.io/part-of: homelab}
+spec:
+  secretName: coder-local-ca
+  dnsNames: [coder.coder.svc]
+  privateKey: {algorithm: ECDSA, size: 256}
+  issuerRef: {name: local-ca, kind: ClusterIssuer, group: cert-manager.io}
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: workspace-ca
+  namespace: coder-workspaces
+  labels: {app.kubernetes.io/part-of: homelab}
+spec:
+  secretName: workspace-ca
+  dnsNames: [workspace.coder-workspaces.svc]
+  privateKey: {algorithm: ECDSA, size: 256}
+  issuerRef: {name: local-ca, kind: ClusterIssuer, group: cert-manager.io}

@@ -13,7 +13,7 @@ tls_ko(){ if [ "$REQUIRE_TLS" = 1 ]; then ko "$*"; else aviso "pendiente (fase 4
 aviso(){ printf 'AVISO  %s\n' "$*"; warn=$((warn+1)); }
 
 APPS=(namespaces envoy-gateway cert-manager external-secrets openbao platform-secrets seaweedfs mimir loki tempo
-      otel-collector kube-state-metrics node-exporter grafana dex headlamp hubble-route)
+      otel-collector kube-state-metrics node-exporter grafana dex cnpg coder headlamp hubble-route)
 for a in "${APPS[@]}"; do
   ready=0
   for attempt in 1 2 3; do
@@ -42,6 +42,7 @@ svc grafana        observability grafana 80
 svc openbao        openbao       openbao 8200
 svc headlamp       headlamp      headlamp 80
 svc dex            dex           dex 5556
+svc coder          coder         coder 80
 
 echo; echo "== Buckets S3 (SeaweedFS) =="
 for b in mimir-blocks mimir-ruler mimir-alertmanager loki-chunks loki-ruler tempo-traces; do
@@ -75,7 +76,7 @@ route() { local host=$1 app
     if J "$app" 2>/dev/null | jq -e --arg h "$host" 'select(.kind=="HTTPRoute" and (.spec.hostnames[]? == $h) and (.spec.parentRefs[]? | select(.name=="eg" and .namespace=="gateway-system")))' >/dev/null 2>&1
     then ok "HTTPRoute $host  ($app)"; return; fi
   done; ko "no hay HTTPRoute para $host"; }
-for h in argocd grafana headlamp openbao hubble dex; do route "$h.hub.localtest.me"; done
+for h in argocd grafana headlamp openbao hubble dex coder; do route "$h.hub.localtest.me"; done
 
 echo; echo "== Namespaces: solo los crea apps/namespaces =="
 for a in "${APPS[@]}"; do
@@ -86,10 +87,10 @@ done
 
 echo; echo "== Applications (olas, proyecto, ruta) =="
 declare -A WAVE=( [namespaces]=-1 [envoy-gateway]=0 [cert-manager]=0 [external-secrets]=1 [openbao]=1 [platform-secrets]=1 [seaweedfs]=2
-  [mimir]=3 [loki]=3 [tempo]=3 [otel-collector]=4 [kube-state-metrics]=4 [node-exporter]=4 [grafana]=4 [dex]=4 [headlamp]=5 [hubble-route]=5 )
+  [mimir]=3 [loki]=3 [tempo]=3 [otel-collector]=4 [kube-state-metrics]=4 [node-exporter]=4 [grafana]=4 [dex]=4 [cnpg]=2 [coder]=4 [headlamp]=5 [hubble-route]=5 )
 declare -A NS=( [cert-manager]=cert-manager [external-secrets]=external-secrets [openbao]=openbao [platform-secrets]=external-secrets [seaweedfs]=storage
   [mimir]=observability [loki]=observability [tempo]=observability [otel-collector]=observability [kube-state-metrics]=observability
-  [node-exporter]=observability [grafana]=observability [dex]=dex [headlamp]=headlamp [hubble-route]=kube-system )
+  [node-exporter]=observability [grafana]=observability [dex]=dex [cnpg]=cnpg-system [coder]=coder [headlamp]=headlamp [hubble-route]=kube-system )
 for a in "${APPS[@]}"; do
   f="clusters/hub/applications/$a.yaml"; [ -f "$f" ] || { ko "falta $f"; continue; }
   w=$(yq '.metadata.annotations["argocd.argoproj.io/sync-wave"]' "$f"); proj=$(yq '.spec.project' "$f"); path=$(yq '.spec.source.path' "$f")

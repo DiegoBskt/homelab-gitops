@@ -72,6 +72,27 @@ spec:
           - {kind: Secret, name: wildcard-hub-tls}
       allowedRoutes:
         namespaces: {from: All}
+    # Coder en listeners propios: los workspaces solo tienen permitido este SNI (apps/coder/base/networkpolicy.yaml).
+    - name: coder
+      protocol: HTTPS
+      port: 443
+      hostname: coder.hub.localtest.me
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - {kind: Secret, name: coder-hub-tls}
+      allowedRoutes:
+        namespaces: {from: All}
+    - name: coder-apps
+      protocol: HTTPS
+      port: 443
+      hostname: "*.coder.hub.localtest.me"
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - {kind: Secret, name: coder-hub-tls}
+      allowedRoutes:
+        namespaces: {from: All}
 ---
 # Certificado comodin. Ola 3: despues del Gateway (ola 2) para que un Certificate aun no Ready
 # (cert-manager/local-ca llegan por otras Applications) no bloquee el listener HTTP existente.

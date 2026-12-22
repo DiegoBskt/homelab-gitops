@@ -1,0 +1,40 @@
+# Secretos de Coder. kv/platform/coder lo genera bootstrap/scripts/coder-setup.sh seed.
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: coder-oidc
+  namespace: coder
+  labels: {app.kubernetes.io/part-of: homelab}
+spec:
+  refreshInterval: 15m
+  secretStoreRef: {kind: ClusterSecretStore, name: openbao}
+  target: {name: coder-oidc, creationPolicy: Owner}
+  data:
+    - secretKey: client-secret
+      remoteRef: {key: platform/coder, property: oidc-client-secret}
+---
+# GitHub App (bootstrap/scripts/coder-github-secret.sh). En error hasta que se ejecute.
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: coder-external-auth
+  namespace: coder
+  labels: {app.kubernetes.io/part-of: homelab}
+spec:
+  refreshInterval: 15m
+  secretStoreRef: {kind: ClusterSecretStore, name: openbao}
+  target:
+    name: coder-external-auth
+    creationPolicy: Owner
+    template:
+      engineVersion: v2
+      data:
+        CODER_EXTERNAL_AUTH_0_ID: github
+        CODER_EXTERNAL_AUTH_0_TYPE: github
+        CODER_EXTERNAL_AUTH_0_CLIENT_ID: "{{ .clientId }}"
+        CODER_EXTERNAL_AUTH_0_CLIENT_SECRET: "{{ .clientSecret }}"
+        CODER_EXTERNAL_AUTH_0_APP_INSTALL_URL: "https://github.com/apps/{{ .slug }}/installations/new"
+  data:
+    - {secretKey: clientId, remoteRef: {key: platform/coder-github, property: client-id}}
+    - {secretKey: clientSecret, remoteRef: {key: platform/coder-github, property: client-secret}}
+    - {secretKey: slug, remoteRef: {key: platform/coder-github, property: slug}}

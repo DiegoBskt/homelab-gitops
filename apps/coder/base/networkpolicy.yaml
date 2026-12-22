@@ -1,0 +1,26 @@
+# Los workspaces ejecutan comandos decididos por un modelo: solo DNS, Coder (por SNI) e internet publico.
+# Sin acceso a otros servicios del cluster, al API server, a la red de Docker/WSL ni a la red local.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: workspaces
+  namespace: coder-workspaces
+spec:
+  endpointSelector: {}
+  ingress:
+    - {}
+  egress:
+    - toEndpoints:
+        - matchLabels: {"k8s:io.kubernetes.pod.namespace": kube-system, "k8s:k8s-app": kube-dns}
+      toPorts:
+        - ports: [{port: "53", protocol: UDP}, {port: "53", protocol: TCP}]
+    - toEndpoints:
+        - matchLabels:
+            "k8s:io.kubernetes.pod.namespace": envoy-gateway-system
+            "k8s:gateway.envoyproxy.io/owning-gateway-name": eg
+      toPorts:
+        - ports: [{port: "10443", protocol: TCP}]
+          serverNames: [coder.hub.localtest.me]
+    - toCIDRSet:
+        - cidr: 0.0.0.0/0
+          except: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 169.254.0.0/16, 100.64.0.0/10]

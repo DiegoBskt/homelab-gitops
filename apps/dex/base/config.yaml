@@ -25,6 +25,11 @@ staticClients:
     secretEnv: HEADLAMP_CLIENT_SECRET
     redirectURIs:
       - https://headlamp.hub.localtest.me/oidc-callback
+  - id: coder
+    name: Coder
+    secretEnv: CODER_CLIENT_SECRET
+    redirectURIs:
+      - https://coder.hub.localtest.me/api/v2/users/oidc/callback
   # kubectl (plugin kubelogin): cliente publico con PKCE, callback en la maquina local.
   - id: kubernetes
     name: kubectl
