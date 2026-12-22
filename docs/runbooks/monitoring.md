@@ -20,5 +20,6 @@ Quitar el agente: `powershell -File %LOCALAPPDATA%\homelab\install-hw-agent.ps1 
 - Los nombres de las lecturas salen en el idioma de HWiNFO; si cambia, hay que ajustar paneles y alertas.
 
 ## Alertas
-Definidas en `apps/grafana/base/alerting.yaml`; Grafana solo las relee al reiniciarse. No avisan con el cluster
+Definidas en `apps/grafana/base/alerting/rules-homelab.yaml` (incluye el destino Discord y la politica:
+todas las alertas de Grafana, tambien las de Coder, van alli); Grafana solo las relee al reiniciarse. No avisan con el cluster
 apagado. El sensor +12 V de la placa da lecturas erroneas, por eso la alerta usa el que mide la GPU.

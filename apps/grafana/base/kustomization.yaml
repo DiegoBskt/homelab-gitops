@@ -34,9 +34,6 @@ configMapGenerator:
       - dashboards/platform/argocd.json
       - dashboards/platform/cluster-resumen.json
       - dashboards/platform/pc-hardware.json
-  - name: grafana-alerting
-    files:
-      - alerting.yaml
   - name: grafana-dashboards-explore
     files:
       - dashboards/explore/logs-explorer.json
@@ -47,6 +44,7 @@ configMapGenerator:
       - dashboards/coder/coder-logs.json
   - name: grafana-alerting-coder
     files:
+      - alerting/rules-homelab.yaml
       - alerting/rules-coder-metrics.yaml
       - alerting/rules-coder-logs.yaml
 
@@ -236,7 +234,6 @@ helmCharts:
             - {name: explore, orgId: 1, folder: Explorar, type: file, disableDeletion: true, allowUiUpdates: false, updateIntervalSeconds: 30, options: {path: /var/lib/grafana-dashboards/explore}}
             - {name: coder, orgId: 1, folder: Coder, type: file, disableDeletion: true, allowUiUpdates: false, updateIntervalSeconds: 30, options: {path: /var/lib/grafana-dashboards/coder}}
       extraConfigmapMounts:
-        - {name: alerting, mountPath: /etc/grafana/provisioning/alerting, configMap: grafana-alerting, readOnly: true}
         - {name: dashboards-kubernetes, mountPath: /var/lib/grafana-dashboards/kubernetes, configMap: grafana-dashboards-kubernetes, readOnly: true}
         - {name: dashboards-platform, mountPath: /var/lib/grafana-dashboards/platform, configMap: grafana-dashboards-platform, readOnly: true}
         - {name: dashboards-explore, mountPath: /var/lib/grafana-dashboards/explore, configMap: grafana-dashboards-explore, readOnly: true}
