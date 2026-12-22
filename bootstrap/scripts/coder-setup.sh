@@ -62,7 +62,6 @@ if [ -z "$pid" ]; then
     | api POST /api/v2/ai/providers -d @- | jq -er .id)" || die "no se pudo crear el proveedor"
   log "proveedor ollama-local creado"
 fi
-printf '%s\n' "$token" > "$work/token"
 log "organizacion=$org proveedor=$pid modelo=$MODEL contexto=$CONTEXT"
 # El modelo se crea con la API de modelos de la organizacion.
 models="/api/v2/organizations/$org/chats/models"
@@ -76,7 +75,10 @@ fi
 # Plantilla
 if ! command -v coder >/dev/null; then
   v="$(curl -fsS $URL/api/v2/buildinfo | jq -r .version | sed 's/^v//; s/+.*//')"
-  curl -fsSL "https://github.com/coder/coder/releases/download/v$v/coder_${v}_linux_amd64.tar.gz" | tar -xz -C "$work" ./coder
+  rel="https://github.com/coder/coder/releases/download/v$v"; pkg="coder_${v}_linux_amd64.tar.gz"
+  curl -fsSLo "$work/$pkg" "$rel/$pkg"
+  curl -fsSL "$rel/coder_${v}_checksums.txt" | grep " $pkg\$" | (cd "$work" && sha256sum -c -) >/dev/null || die "checksum del CLI de coder no coincide"
+  tar -xzf "$work/$pkg" -C "$work" ./coder
   install -m 755 "$work/coder" "$HOME/.local/bin/coder"
 fi
 export CODER_URL=$URL CODER_SESSION_TOKEN="$token"

@@ -1,24 +1,85 @@
 # homelab-gitops
 
-GitOps de un laboratorio local de Kubernetes: **kind + Cilium + Envoy Gateway + Argo CD**, con observabilidad
-(**Mimir, Loki, Tempo, Grafana, OpenTelemetry**), **cert-manager**, **OpenBao + External Secrets** y **Headlamp**.
-Todo en **Kustomize** (Helm solo como fuente de charts).
+Laboratorio local de Kubernetes gestionado por GitOps: un cluster **kind** en WSL2 donde **Argo CD** aplica todo lo que
+hay en `main`. Incluye observabilidad completa, gestion de secretos, login con GitHub y **Coder Agents** con un modelo
+de lenguaje local.
 
-> Estado: fase 1 (esqueleto, CI y contrato). Los secretos nunca se guardan en este repositorio.
+> Es un laboratorio de una sola maquina. No esta pensado para produccion ni para exponerlo a una red.
+> En este repositorio no se guardan secretos.
 
+![Arquitectura del cluster hub](docs/architecture.svg)
+
+## Que hay dentro
+| Area | Componentes |
+|---|---|
+| Cluster | kind (1 control-plane + 2 workers, Kubernetes 1.37), Cilium 1.20 sin kube-proxy, Hubble |
+| GitOps | Argo CD 3.5 (app-of-apps), Kustomize; Helm solo como fuente de charts |
+| Entrada y TLS | Envoy Gateway (Gateway API), cert-manager con CA local |
+| Identidad | Dex (OIDC con GitHub) para el API server, Headlamp y Coder |
+| Secretos | OpenBao + External Secrets |
+| Observabilidad | OpenTelemetry Collector, Mimir, Loki, Tempo, Grafana, SeaweedFS (S3), node-exporter, kube-state-metrics |
+| Desarrollo con agentes | Coder 2.40 + Coder Agents, PostgreSQL (CloudNativePG), Ollama en el host |
+| Consola | Headlamp |
+
+## Accesos
+Todos resuelven a `127.0.0.1`:
+
+| URL | Servicio | Entrada |
+|---|---|---|
+| `https://argocd.hub.localtest.me` | Argo CD | usuario de Argo CD |
+| `https://grafana.hub.localtest.me` | Grafana | usuario `admin` (contrasena en OpenBao) |
+| `https://headlamp.hub.localtest.me` | Headlamp | GitHub |
+| `https://coder.hub.localtest.me` | Coder y Agents | GitHub |
+| `https://hubble.hub.localtest.me` | Hubble UI | sin login |
+| `https://openbao.hub.localtest.me` | OpenBao | token |
+
+`kubectl`: contexto `kind-hub` (certificado, emergencia) o `hub-github` (login con GitHub).
+
+## Estructura
 ```
-bootstrap/   lo minimo que se aplica a mano (Argo CD + app raiz)
-clusters/    que despliega Argo CD en cada clúster (hub, spoke-1...)
-apps/        un directorio por componente (base + overlays)
-appsets/     ApplicationSets multi-clúster
-docs/        arquitectura, contrato de interfaces, convenciones, versiones
-scripts/     install-tools, validate, setup-hooks
-tools/       versiones fijadas de las herramientas
+bootstrap/        kind, Cilium, Argo CD y scripts que se ejecutan a mano
+clusters/         Applications que Argo CD despliega en cada cluster
+apps/             un directorio por componente (base + overlays/hub)
+coder-templates/  plantillas de workspace de Coder
+docs/             arquitectura, contrato de interfaces, versiones y runbooks
+scripts/          instalacion de herramientas y validacion (lo mismo que CI)
 ```
 
-## Empezar
+## Levantarlo desde cero
+Requisitos: Linux o WSL2 con Docker, unos 16 GB libres y, para el modelo local, una GPU NVIDIA de 8 GB.
+Este orden sale de los scripts; **no se ha probado una reconstruccion completa de principio a fin**.
+
+1. `scripts/install-tools.sh` y `bootstrap/scripts/create-hub.sh`. Terminara por tiempo de espera: faltan los secretos.
+2. `bootstrap/scripts/openbao-configure.sh`
+3. `bootstrap/scripts/coder-setup.sh seed`
+4. Crear una OAuth App en GitHub y ejecutar `bootstrap/scripts/dex-github-secret.sh` ([runbook](docs/runbooks/github-login.md)).
+5. `bootstrap/scripts/apiserver-oidc.sh` y `bootstrap/scripts/kubectl-github-login.sh`
+6. `bootstrap/scripts/ollama-install.sh mimo-v2.6:9b-q4_K_M`
+7. `bootstrap/scripts/coder-setup.sh configure <correo-de-github>`
+8. Crear una GitHub App y ejecutar `bootstrap/scripts/coder-github-secret.sh` ([runbook](docs/runbooks/coder.md)).
+
+Para usarlo con otra cuenta hay que cambiar `DiegoBskt` en `apps/dex/base/rbac.yaml`, el repositorio en
+`clusters/` y el correo noreply de la plantilla de Coder.
+
+## Dia a dia
+- Tras reiniciar WSL o Docker, OpenBao arranca sellado: `bootstrap/scripts/openbao-unseal.sh`.
+- WSL tiene que seguir activo (por ejemplo con una terminal abierta) para que el cluster no se detenga.
+- El modelo ocupa VRAM mientras esta cargado; `ollama stop mimo-agent` la libera.
+
+## Cambios y validacion
 ```bash
-scripts/install-tools.sh   # kustomize, kubeconform, kube-linter, trivy, gitleaks, helm (versiones fijadas)
 scripts/setup-hooks.sh     # pre-commit con gitleaks
-scripts/validate.sh        # lo mismo que ejecuta CI
+scripts/validate.sh        # kustomize, kubeconform, kube-linter, trivy, gitleaks
+scripts/check-contract.sh  # nombres, puertos, olas y secretos segun docs/contract.md
 ```
+
+## Seguridad
+- Los secretos viven en OpenBao y llegan como `Secret` por External Secrets. El repo tiene secret scanning y push protection.
+- El acceso es solo local (`127.0.0.1`).
+- En Dex puede autenticarse cualquier cuenta de GitHub, pero solo `DiegoBskt` tiene permisos. Coder no admite altas libres.
+- Los workspaces de Coder ejecutan comandos decididos por un modelo: corren con Pod Security `baseline` y una politica de
+  red que solo les permite DNS, Coder e internet.
+- **Argo CD aplica automaticamente lo que entra en `main`**: cualquier credencial con escritura en este repo equivale a
+  administrar el cluster.
+- Concesiones de laboratorio: OpenBao con una sola clave de unseal guardada en disco local y cuentas de emergencia.
+- Hallazgos de configuracion aceptados: [docs/security-findings.md](docs/security-findings.md).

@@ -12,8 +12,9 @@ openbao-keys*
 .vscode/
 .idea/
 .DS_Store
-# salidas locales de validacion
+# salidas locales de validacion e informes del cluster (no publicar)
 /out/
+octodoctor-output/
 # cache de charts que descarga `kustomize build --enable-helm` (se regenera con la version fijada)
 apps/*/base/charts/
 # excepcion: el script (sin secretos) si se versiona

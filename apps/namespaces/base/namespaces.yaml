@@ -18,7 +18,8 @@ apiVersion: v1
 kind: Namespace
 metadata:
   name: coder-workspaces
-  labels: {app.kubernetes.io/part-of: homelab}
+  # baseline: ni privilegiados, ni hostPath, ni namespaces del host en los pods que cree Coder.
+  labels: {app.kubernetes.io/part-of: homelab, pod-security.kubernetes.io/enforce: baseline}
   annotations: {argocd.argoproj.io/sync-options: Delete=false}
 ---
 apiVersion: v1

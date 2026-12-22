@@ -48,7 +48,9 @@ resource "coder_agent" "main" {
     mkdir -p ~/.local/bin ~/.local/lib
     if [ ! -x ~/.local/lib/gh/bin/gh ]; then
       v=2.96.0
-      curl -fsSL "https://github.com/cli/cli/releases/download/v$v/gh_$${v}_linux_amd64.tar.gz" | tar -xz -C ~/.local/lib
+      curl -fsSLo /tmp/gh.tgz "https://github.com/cli/cli/releases/download/v$v/gh_$${v}_linux_amd64.tar.gz"
+      echo "83d5c2ccad5498f58bf6368acb1ab32588cf43ab3a4b1c301bf36328b1c8bd60  /tmp/gh.tgz" | sha256sum -c -
+      tar -xzf /tmp/gh.tgz -C ~/.local/lib && rm /tmp/gh.tgz
       rm -rf ~/.local/lib/gh && mv ~/.local/lib/gh_$${v}_linux_amd64 ~/.local/lib/gh
     fi
     cat > ~/.local/bin/gh <<'SH'
@@ -99,7 +101,7 @@ resource "kubernetes_pod_v1" "workspace" {
     }
     container {
       name  = "dev"
-      image = "codercom/enterprise-base:ubuntu"
+      image = "codercom/enterprise-base@sha256:6c8a14d74f30945ba3b03beae42b22ac5449e16a560f94497cf8fb1579f2fe9a"   # tag ubuntu, fijado por digest
       # Paquete de CAs = las del sistema + la local, antes de arrancar el agente.
       command = ["sh", "-c", <<-EOT
         cat /etc/ssl/certs/ca-certificates.crt /local-ca/ca.crt > /tmp/ca-bundle.crt
