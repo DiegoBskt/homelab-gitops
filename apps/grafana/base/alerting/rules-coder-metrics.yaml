@@ -19,6 +19,7 @@
       "component": "coder"
      },
      "annotations": {
+      "runbook_url": "https://github.com/DiegoBskt/homelab-wiki/blob/main/docs/runbooks/coder-down.md",
       "summary": "coderd no responde al scrape de metricas",
       "description": "No hay ninguna replica de coderd arriba (o no llegan sus metricas).",
       "action": "kubectl -n coder get pods; kubectl -n coder logs deploy/coder --tail=100. Si el pod esta bien, revisar otel-gateway.",
@@ -75,6 +76,7 @@
       "component": "coder"
      },
      "annotations": {
+      "runbook_url": "https://github.com/DiegoBskt/homelab-wiki/blob/main/docs/runbooks/coder-healthz.md",
       "summary": "La sonda /healthz de Coder falla",
       "description": "El Service de Coder no devuelve 2xx, o la sonda no envia datos.",
       "action": "Revisar pod y endpoints (kubectl -n coder get pods,endpoints) y los logs de coderd y otel-gateway.",
@@ -131,6 +133,7 @@
       "component": "coder"
      },
      "annotations": {
+      "runbook_url": "https://github.com/DiegoBskt/homelab-wiki/blob/main/docs/runbooks/coder-restarts.md",
       "summary": "Pod {{ $labels.pod }} se reinicia en bucle",
       "description": "Mas de un reinicio en 10 minutos en el namespace coder (coderd o su base de datos).",
       "action": "kubectl -n coder describe pod (motivo, OOMKilled) y kubectl -n coder logs --previous.",
@@ -187,6 +190,7 @@
       "component": "coder"
      },
      "annotations": {
+      "runbook_url": "https://github.com/DiegoBskt/homelab-wiki/blob/main/docs/runbooks/coder-memory-warning.md",
       "summary": "Pod {{ $labels.pod }} usa mas del 80% de su limite de memoria",
       "description": "Riesgo de OOMKill en coderd o PostgreSQL.",
       "action": "Mirar Coder / Control plane o PostgreSQL; si es sostenido, subir el limite en apps/coder.",
@@ -243,6 +247,7 @@
       "component": "coder"
      },
      "annotations": {
+      "runbook_url": "https://github.com/DiegoBskt/homelab-wiki/blob/main/docs/runbooks/coder-memory-critical.md",
       "summary": "Pod {{ $labels.pod }} usa mas del 90% de su limite de memoria",
       "description": "Riesgo de OOMKill en coderd o PostgreSQL.",
       "action": "Mirar Coder / Control plane o PostgreSQL; si es sostenido, subir el limite en apps/coder.",
@@ -299,6 +304,7 @@
       "component": "coder"
      },
      "annotations": {
+      "runbook_url": "https://github.com/DiegoBskt/homelab-wiki/blob/main/docs/runbooks/coder-build-failures.md",
       "summary": "Fallan builds de workspaces",
       "description": "Dos o mas builds fallidas en 10 minutos; suele ser la plantilla o el cluster.",
       "action": "Abrir el log de la build en la UI de Coder y Coder / Logs (provisioner/terraform). Revisar la plantilla y la cuota de coder-workspaces.",
@@ -355,6 +361,7 @@
       "component": "coder"
      },
      "annotations": {
+      "runbook_url": "https://github.com/DiegoBskt/homelab-wiki/blob/main/docs/runbooks/coder-no-provisioners.md",
       "summary": "No hay provisioners: no se pueden construir workspaces",
       "description": "Coder registra cero provisioner daemons (health code EPD01).",
       "action": "Revisar CODER_PROVISIONER_DAEMONS y los logs de coderd (provisionerd).",
@@ -411,6 +418,7 @@
       "component": "coder"
      },
      "annotations": {
+      "runbook_url": "https://github.com/DiegoBskt/homelab-wiki/blob/main/docs/runbooks/coder-pubsub.md",
       "summary": "Pubsub de Coder desconectado ({{ $labels.backend }})",
       "description": "coderd pierde eventos entre componentes (health code EPS01).",
       "action": "Comprobar PostgreSQL y los logs de coderd (nats/pubsub); si persiste, reiniciar el deployment de coder.",
@@ -467,6 +475,7 @@
       "component": "coder"
      },
      "annotations": {
+      "runbook_url": "https://github.com/DiegoBskt/homelab-wiki/blob/main/docs/runbooks/coder-db-down.md",
       "summary": "PostgreSQL de Coder caido",
       "description": "El exporter de CloudNativePG no responde o no hay datos.",
       "action": "kubectl -n coder get cluster,pods; kubectl -n coder logs coder-db-1. No borrar el pod ni el PVC: no hay backups.",
@@ -523,6 +532,7 @@
       "component": "coder"
      },
      "annotations": {
+      "runbook_url": "https://github.com/DiegoBskt/homelab-wiki/blob/main/docs/runbooks/coder-db-connections.md",
       "summary": "PostgreSQL de Coder por encima del 80% de max_connections",
       "description": "Si se agotan, coderd empezara a fallar.",
       "action": "Mirar Coder / PostgreSQL (conexiones por estado, transaccion mas larga) y los logs de coderd.",

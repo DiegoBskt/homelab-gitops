@@ -19,6 +19,7 @@
             "component": "coder"
           },
           "annotations": {
+            "runbook_url": "https://github.com/DiegoBskt/homelab-wiki/blob/main/docs/runbooks/coder-logs-error-rate.md",
             "summary": "Más de 10 errores de coderd en 10 minutos",
             "runbook": "docs/runbooks/coder-logs.md"
           },
@@ -73,6 +74,7 @@
             "component": "coder"
           },
           "annotations": {
+            "runbook_url": "https://github.com/DiegoBskt/homelab-wiki/blob/main/docs/runbooks/coder-logs-db-fatal.md",
             "summary": "PostgreSQL de Coder ha registrado FATAL o PANIC",
             "runbook": "docs/runbooks/coder-logs.md"
           },

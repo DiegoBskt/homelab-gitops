@@ -77,6 +77,7 @@
       }
      ],
      "annotations": {
+      "runbook_url": "https://github.com/DiegoBskt/homelab-wiki/blob/main/docs/runbooks/pc-cpu-temp.md",
       "summary": "La CPU pasa de 90 grados (valor: {{ humanize $values.A.Value }})"
      },
      "labels": {
@@ -125,6 +126,7 @@
       }
      ],
      "annotations": {
+      "runbook_url": "https://github.com/DiegoBskt/homelab-wiki/blob/main/docs/runbooks/pc-gpu-temp.md",
       "summary": "La GPU pasa de 83 grados (valor: {{ humanize $values.A.Value }})"
      },
      "labels": {
@@ -173,6 +175,7 @@
       }
      ],
      "annotations": {
+      "runbook_url": "https://github.com/DiegoBskt/homelab-wiki/blob/main/docs/runbooks/pc-gpu-hotspot.md",
       "summary": "El punto caliente de la GPU pasa de 100 grados (valor: {{ humanize $values.A.Value }})"
      },
      "labels": {
@@ -221,6 +224,7 @@
       }
      ],
      "annotations": {
+      "runbook_url": "https://github.com/DiegoBskt/homelab-wiki/blob/main/docs/runbooks/pc-disk-temp.md",
       "summary": "Un SSD pasa de 70 grados (valor: {{ humanize $values.A.Value }})"
      },
      "labels": {
@@ -269,6 +273,7 @@
       }
      ],
      "annotations": {
+      "runbook_url": "https://github.com/DiegoBskt/homelab-wiki/blob/main/docs/runbooks/pc-disk-health.md",
       "summary": "SMART avisa de un problema de disco (valor: {{ humanize $values.A.Value }})"
      },
      "labels": {
@@ -317,6 +322,7 @@
       }
      ],
      "annotations": {
+      "runbook_url": "https://github.com/DiegoBskt/homelab-wiki/blob/main/docs/runbooks/pc-disk-life.md",
       "summary": "A un SSD le queda menos del 10 por ciento de vida (valor: {{ humanize $values.A.Value }})"
      },
      "labels": {
@@ -365,6 +371,7 @@
       }
      ],
      "annotations": {
+      "runbook_url": "https://github.com/DiegoBskt/homelab-wiki/blob/main/docs/runbooks/pc-disk-full.md",
       "summary": "Una unidad esta por encima del 90 por ciento (valor: {{ humanize $values.A.Value }})"
      },
      "labels": {
@@ -413,6 +420,7 @@
       }
      ],
      "annotations": {
+      "runbook_url": "https://github.com/DiegoBskt/homelab-wiki/blob/main/docs/runbooks/pc-whea.md",
       "summary": "Windows ha registrado un error de hardware (valor: {{ humanize $values.A.Value }})"
      },
      "labels": {
@@ -462,6 +470,7 @@
       }
      ],
      "annotations": {
+      "runbook_url": "https://github.com/DiegoBskt/homelab-wiki/blob/main/docs/runbooks/pc-12v.md",
       "summary": "La GPU mide la linea de 12 V fuera de la norma ATX (valor: {{ humanize $values.A.Value }})"
      },
      "labels": {
@@ -510,6 +519,7 @@
       }
      ],
      "annotations": {
+      "runbook_url": "https://github.com/DiegoBskt/homelab-wiki/blob/main/docs/runbooks/pc-cpu-fan.md",
       "summary": "El ventilador de la CPU casi no gira (valor: {{ humanize $values.A.Value }})"
      },
      "labels": {
@@ -558,6 +568,7 @@
       }
      ],
      "annotations": {
+      "runbook_url": "https://github.com/DiegoBskt/homelab-wiki/blob/main/docs/runbooks/pc-ram.md",
       "summary": "La RAM fisica esta por encima del 95 por ciento (valor: {{ humanize $values.A.Value }})"
      },
      "labels": {
@@ -606,6 +617,7 @@
       }
      ],
      "annotations": {
+      "runbook_url": "https://github.com/DiegoBskt/homelab-wiki/blob/main/docs/runbooks/pc-hwinfo.md",
       "summary": "El agente funciona pero HWiNFO esta cerrado o sin Gadget (valor: {{ humanize $values.A.Value }})"
      },
      "labels": {
@@ -662,6 +674,7 @@
       }
      ],
      "annotations": {
+      "runbook_url": "https://github.com/DiegoBskt/homelab-wiki/blob/main/docs/runbooks/k8s-bao.md",
       "summary": "Hay que ejecutar openbao-unseal.sh (valor: {{ humanize $values.A.Value }})"
      },
      "labels": {
@@ -710,6 +723,7 @@
       }
      ],
      "annotations": {
+      "runbook_url": "https://github.com/DiegoBskt/homelab-wiki/blob/main/docs/runbooks/k8s-restarts.md",
       "summary": "Un pod se reinicia en bucle (valor: {{ humanize $values.A.Value }})"
      },
      "labels": {
@@ -758,6 +772,7 @@
       }
      ],
      "annotations": {
+      "runbook_url": "https://github.com/DiegoBskt/homelab-wiki/blob/main/docs/runbooks/k8s-argo.md",
       "summary": "Hay apps que no estan sanas (valor: {{ humanize $values.A.Value }})"
      },
      "labels": {
@@ -806,6 +821,7 @@
       }
      ],
      "annotations": {
+      "runbook_url": "https://github.com/DiegoBskt/homelab-wiki/blob/main/docs/runbooks/k8s-disk.md",
       "summary": "El disco virtual de WSL pasa del 85 por ciento (valor: {{ humanize $values.A.Value }})"
      },
      "labels": {
