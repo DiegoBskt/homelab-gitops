@@ -46,7 +46,7 @@ Sin tocar Coder: crear en Grafana (Alerting, New alert rule) una regla temporal 
 
 | Sintoma | Mirar |
 |---|---|
-| `otel-agent` reinicia (exit 137, liveness con timeout) | `kubectl -n observability describe pod <pod>`; memoria frente al limite de 256Mi. Ver "Huecos" |
+| `otel-agent` reinicia (exit 137, liveness con timeout) | `kubectl -n observability describe pod <pod>`; memoria frente al limite de 512Mi. Ver "Huecos" |
 | Faltan lineas en Loki | Reinicios del `otel-agent` del nodo: no guarda checkpoints y pierde el hueco. `kubectl logs` conserva el original |
 | `up{namespace="coder"}` vacio | Anotaciones `prometheus.io/*` del pod y logs de `otel-gateway` |
 | Paneles de builds vacios | Normal hasta que haya una build desde el ultimo arranque de coderd |
@@ -83,7 +83,7 @@ Estados: **hecho**, **omitido** (con motivo), **fallo**.
 | `/tmp/coder-agent.log` y logs de scripts | omitido | viven dentro del workspace; visibles en la UI |
 | Formato y filtro de logs | omitido | formato por defecto suficiente para las consultas |
 | Eventos de Kubernetes (`coder-logstream-kube`) | omitido | componente nuevo con RBAC propio, no aprobado |
-| Recogida de logs sin perdidas | **fallo** | `otel-agent` reiniciando; se verifico una linea de Coder perdida |
+| Recogida de logs sin perdidas | hecho, en observacion | limite de `otel-agent` subido a 512Mi (#40); ~75 min despues, 0 reinicios. Las lineas perdidas antes no se recuperan y sigue sin haber checkpoints |
 | Activar metricas Prometheus | hecho | 793 series de `coder/coder` |
 | Scrape de coderd | hecho | por anotaciones; no hace falta Service ni ServiceMonitor |
 | Metricas de agentes (`COLLECT_AGENT_STATS`) | hecho | 43 series `coderd_agentstats_*` |
@@ -109,15 +109,15 @@ Estados: **hecho**, **omitido** (con motivo), **fallo**.
 - Sin recursos duplicados: no hay Prometheus, Alertmanager, segundo Grafana/Loki ni exporters nuevos; sin PVC nuevos en
   `observability`; sin CRDs de ServiceMonitor; ningun `instance` se scrapea dos veces.
 - Monitorizacion previa: 50 de 50 targets `up` al cierre, todas las apps Synced/Healthy, reglas de cluster y PC
-  evaluando. **Excepcion:** los `otel-agent` (ver abajo).
+  evaluando. Los `otel-agent` fallaron al cierre y se corrigieron despues (ver abajo).
 
 ## Huecos
 
-1. **`otel-agent` al limite de memoria.** En `hub-worker` y `hub-control-plane` el working set llega a 251-255 MiB de
-   256 MiB, al menos desde las 16:38, antes de los cambios de Coder. El de `hub-worker` paso de 11 a 16 reinicios
-   entre las 23:38 y las 00:08; el de `hub-control-plane` tambien reinicio hacia las 00:08. Hipotesis (no probada):
-   presion de memoria que hace fallar la liveness. No se sabe si la carga anadida por Coder influyo. Siguiente paso:
-   subir el limite (p. ej. 512Mi) en `values-agent.yaml` y observar.
+1. **`otel-agent`: causa sin confirmar.** Con 256Mi, los de `hub-worker` y `hub-control-plane` llegaban a 251-255 MiB y la
+   liveness los reiniciaba. El 2026-12-23 00:35 CET se subio el limite a 512Mi (#40). Unos 75 min despues: 0 reinicios,
+   ningun `Dropping data` y maximo de 114 MiB. Ese maximo cabe en el limite antiguo, asi que no demuestra que la memoria
+   fuera la causa (pudo ser un atasco que el reinicio despejo). Vigilar si vuelve a subir. Sin checkpoints, un reinicio
+   sigue perdiendo lineas.
 2. `/health` sin revisar (Access URL, websocket, DERP, STUN).
 3. Ninguna alerta propia de Coder se ha forzado con un fallo real; se probo la ruta con una regla artificial.
 4. Paneles vacios: builds (ninguna desde que hay metricas), sesiones y trafico de agentes, series sin eventos.
