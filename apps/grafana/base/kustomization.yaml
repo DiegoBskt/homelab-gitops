@@ -75,8 +75,13 @@ helmCharts:
         port: 80
         targetPort: 3000
       resources:
-        requests: {cpu: 100m, memory: 256Mi}
-        limits: {memory: 512Mi}
+        requests: {cpu: 500m, memory: 768Mi}
+        limits: {memory: 1536Mi}
+      # Con 512Mi no cabia (dashboards y alertas de Coder): releia disco sin parar, sin llegar a OOM,
+      # y las sondas lo reiniciaban. El timeout de 1 s por defecto era demasiado justo.
+      readinessProbe:
+        httpGet: {path: /api/health, port: grafana}
+        timeoutSeconds: 5
       # goMemLimit del chart (0.9 * limite) ya esta activo por defecto.
       # Sin persistencia (emptyDir): datasources, dashboards y usuario admin son codigo/Secret.
       # Con un PVC la contraseña admin guardada en la BD dejaria de seguir al Secret rotado.
