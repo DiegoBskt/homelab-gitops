@@ -1,7 +1,7 @@
 # homelab-gitops
 
 Laboratorio local de Kubernetes gestionado por GitOps: un cluster **kind** en WSL2 donde **Argo CD** aplica todo lo que
-hay en `main`. Incluye observabilidad completa, gestion de secretos, login con GitHub y **Coder Agents** con un modelo
+hay en `main`. Incluye observabilidad completa (cluster y hardware del PC), gestion de secretos, login con GitHub y **Coder Agents** con un modelo
 de lenguaje local.
 
 > Es un laboratorio de una sola maquina. No esta pensado para produccion ni para exponerlo a una red.
@@ -17,7 +17,7 @@ de lenguaje local.
 | Entrada y TLS | Envoy Gateway (Gateway API), cert-manager con CA local |
 | Identidad | Dex (OIDC con GitHub) para el API server, Argo CD, Grafana, OpenBao, Hubble UI, Headlamp y Coder |
 | Secretos | OpenBao + External Secrets |
-| Observabilidad | OpenTelemetry Collector, Mimir, Loki, Tempo, Grafana, SeaweedFS (S3), node-exporter, kube-state-metrics |
+| Observabilidad | OpenTelemetry Collector, Mimir, Loki, Tempo, Grafana, SeaweedFS (S3), node-exporter, kube-state-metrics; sensores del PC con HWiNFO y alertas a Discord |
 | Desarrollo con agentes | Coder 2.40 + Coder Agents, PostgreSQL (CloudNativePG), Ollama en el host |
 | Consola | Headlamp |
 
@@ -56,17 +56,32 @@ Este orden sale de los scripts; **no se ha probado una reconstruccion completa d
 5. `bootstrap/scripts/apiserver-oidc.sh` y `bootstrap/scripts/kubectl-github-login.sh`
 6. `bootstrap/scripts/ollama-install.sh mimo-v2.6:9b-q4_K_M`
 7. `bootstrap/scripts/coder-setup.sh configure <correo-de-github>`
-Monitorizacion del PC y alertas: [runbook](docs/runbooks/monitoring.md).
-
 8. `bootstrap/scripts/argocd-access.sh password` y `bootstrap/scripts/openbao-oidc.sh`
 9. Crear una GitHub App y ejecutar `bootstrap/scripts/coder-github-secret.sh` ([runbook](docs/runbooks/coder.md)).
+10. Opcional: sensores del PC y alertas a Discord ([runbook](docs/runbooks/monitoring.md)).
 
 Para usarlo con otra cuenta hay que cambiar `DiegoBskt` en `apps/dex/base/rbac.yaml`, el repositorio en
 `clusters/` y el correo noreply de la plantilla de Coder.
 
 ## Dia a dia
-- Tras reiniciar WSL o Docker, OpenBao arranca sellado: `bootstrap/scripts/openbao-unseal.sh`.
-- WSL tiene que seguir activo (por ejemplo con una terminal abierta) para que el cluster no se detenga.
+Desde PowerShell. **Parar** el cluster y liberar la RAM:
+
+```powershell
+wsl -d Ubuntu -- docker stop -t 60 hub-worker hub-worker2 hub-control-plane
+wsl --shutdown
+```
+
+**Arrancarlo** de nuevo (OpenBao arranca sellado y hay que desellarlo; esperar un par de minutos tras el `start`):
+
+```powershell
+wsl -d Ubuntu -- docker start kind-registry hub-control-plane hub-worker hub-worker2
+wsl -d Ubuntu -- bash /home/diego/src/homelab-gitops/bootstrap/scripts/openbao-unseal.sh
+```
+
+- WSL apaga una distro sin sesiones abiertas aunque Docker siga corriendo. Para que el cluster no se detenga solo,
+  `%USERPROFILE%\.wslconfig` lleva `[general]` con `instanceIdleTimeout=-1`. No hay arranque automatico con Windows.
+- Si no se paran los contenedores antes de `wsl --shutdown`, el cluster vuelve solo la proxima vez que arranque WSL.
+- Con el cluster parado no hay graficas ni alertas, tampoco las de temperatura.
 - El modelo ocupa VRAM mientras esta cargado; `ollama stop mimo-agent` la libera.
 
 ## Cambios y validacion

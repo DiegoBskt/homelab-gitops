@@ -28,3 +28,6 @@ componente (busqueda web, `helm show`, notas de version y, cuando se indica, eje
 - **Colectores**: dos releases del chart simple (gateway + agente) en vez de `opentelemetry-kube-stack`: sin Operator, sin CRDs ni webhooks propios. Estimacion sin medir.
 - **Grafana** sin persistencia (la contraseña de admin sigue al Secret `grafana-admin`).
 - **Headlamp**: el Pod no tiene permisos propios; el acceso es con tokens de corta duracion de `headlamp-viewer` o `headlamp-admin` (ver runbook).
+
+## Fuera del cluster (Windows)
+- **HWiNFO** 8.54: fuente de sensores del PC (Gadget, sin el limite de tiempo de Shared Memory). Se actualiza a mano.
