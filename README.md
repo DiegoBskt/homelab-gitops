@@ -67,7 +67,8 @@ Para usarlo con otra cuenta hay que cambiar `DiegoBskt` en `apps/dex/base/rbac.y
 Desde PowerShell. **Parar** el cluster y liberar la RAM:
 
 ```powershell
-wsl -d Ubuntu -- docker stop -t 60 hub-worker hub-worker2 hub-control-plane
+wsl -d Ubuntu -- docker update --restart=no kind-registry hub-control-plane hub-worker hub-worker2
+wsl -d Ubuntu -- docker stop -t 60 hub-worker hub-worker2 hub-control-plane kind-registry
 wsl --shutdown
 ```
 
@@ -80,7 +81,8 @@ wsl -d Ubuntu -- bash /home/diego/src/homelab-gitops/bootstrap/scripts/openbao-u
 
 - WSL apaga una distro sin sesiones abiertas aunque Docker siga corriendo. Para que el cluster no se detenga solo,
   `%USERPROFILE%\.wslconfig` lleva `[general]` con `instanceIdleTimeout=-1`. No hay arranque automatico con Windows.
-- Si no se paran los contenedores antes de `wsl --shutdown`, el cluster vuelve solo la proxima vez que arranque WSL.
+- kind crea los contenedores con reinicio automatico: sin el `docker update`, el cluster vuelve solo en cuanto algo
+  arranca WSL. Con `restart=no` solo arranca con el `docker start` de abajo.
 - Con el cluster parado no hay graficas ni alertas, tampoco las de temperatura.
 - El modelo ocupa VRAM mientras esta cargado; `ollama stop mimo-agent` la libera.
 
